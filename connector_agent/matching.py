@@ -156,6 +156,7 @@ FIELDS: list[FieldDef] = [
     FieldDef("cable_thickness", "Cable thickness (FPC/FFC)", Tier.MUST, thickness_cmp, _only(APP_FPC)),
     FieldDef("stacking_height", "Mated stacking height", Tier.MUST, eq_num(0.05), _only(APP_B2B)),
     # Important: match whenever available
+    FieldDef("mating_style", "Mating style", Tier.IMPORTANT, eq),
     FieldDef("sealed", "Sealed construction", Tier.IMPORTANT, eq),
     FieldDef("ip_rating", "Ingress protection", Tier.IMPORTANT, ip_cmp),
     FieldDef("locking", "Locking mechanism", Tier.IMPORTANT, eq),
@@ -194,6 +195,8 @@ OPTIONAL_WHEN_BOTH_MISSING = {
 NOT_DEFINED_FOR = {
     "fpc_ffc": {"rows", "connector_type", "contact_gender"},
 }
+
+UNSCORED = {"mating_style"}
 
 STATUS_SCORE = {Status.MATCH: 1.0, Status.PARTIAL: 0.5, Status.CONFLICT: 0.0, Status.UNKNOWN: 0.0}
 INFERRED_MATCH_SCORE = 0.75
@@ -252,7 +255,8 @@ def compare_parts(a: Part, b: Part, category: str) -> MatchResult:
             fields.append(fc)
     fields.extend(_generic_fields(a, b))
 
-    scored = [f for f in fields if f.status != Status.NOT_APPLICABLE]
+    # Mating style is shown for review but not scored: its parts (type, mounting, lock) are already scored.
+    scored = [f for f in fields if f.status != Status.NOT_APPLICABLE and f.key not in UNSCORED]
     total_w = sum(TIER_WEIGHT[f.tier] for f in scored)
     got_w = 0.0
     for f in scored:

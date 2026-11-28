@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 from connector_agent import report
 from connector_agent.agent import ConnectorFactorAgent, RunConfig
 from connector_agent.categories import CATEGORIES
+from connector_agent.datasheet import DatasheetReader
 from connector_agent.digikey import DigiKeyClient, DigiKeyError, budget_from_env, daily_cap_from_env
 from connector_agent.models import Confidence, Status
 from connector_agent.sources import LiveSource, SnapshotSource
@@ -154,9 +155,13 @@ if run:
                         categories=cats, pins=sorted(pins), target_qty=int(qty),
                         min_confidence=Confidence(min_conf), max_results_per_search=max_results)
         bar = st.progress(0.0, text="Starting…")
-        agent = ConnectorFactorAgent(source, progress=lambda f, m: bar.progress(min(f, 1.0), text=m))
+        reader = DatasheetReader(ROOT / "data" / "demo" / "datasheet_extracts.json", ROOT / "data" / "spec_overrides.csv",
+                                 allow_download=(mode == "Live Digi-Key API"))
+        agent = ConnectorFactorAgent(source, progress=lambda f, m: bar.progress(min(f, 1.0), text=m),
+                                     datasheets=reader)
         with st.spinner("Analysing connectors…"):
             st.session_state["result"] = agent.run(cfg)
+        reader.save()
         bar.empty()
     except DigiKeyError as e:
         st.error(f"Digi-Key: {e}")
@@ -262,6 +267,7 @@ with tab_ev:
                 if part.datasheet_url:
                     links.append(f"[Datasheet]({part.datasheet_url})")
                 st.markdown(" · ".join(links) if links else "_No Digi-Key or datasheet link listed_")
+                st.caption("Datasheet: " + md(part.datasheet_status))
                 if price:
                     st.markdown(f"**{price.unit_price:.4f} {price.currency}** at **{price.quantity:,}** units "
                                 f"({md(price.package)})")

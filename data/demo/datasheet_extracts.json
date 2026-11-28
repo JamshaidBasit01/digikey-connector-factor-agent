@@ -1,0 +1,130 @@
+{
+ "https://www.literature.molex.com/SQLImages/kelmscott/Molex/PDF_Images/987650-6201.PDF": {
+  "fields": {},
+  "status": "Datasheet PDF has no text layer (scanned image)"
+ },
+ "https://www.molex.com/en-us/products/part-detail/2004531005?display=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (ReadTimeout)"
+ },
+ "https://www.molex.com/en-us/products/part-detail/2042200004?display=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (ReadTimeout)"
+ },
+ "https://www.molex.com/en-us/products/part-detail/22272021?display=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (ReadTimeout)"
+ },
+ "https://www.molex.com/en-us/products/part-detail/22284055?display=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (ReadTimeout)"
+ },
+ "https://www.molex.com/en-us/products/part-detail/348993080?display=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (ReadTimeout)"
+ },
+ "https://www.molex.com/en-us/products/part-detail/527460471?display=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (ReadTimeout)"
+ },
+ "https://www.molex.com/pdm_docs/pk/PK-172708-0000-000.pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (ReadTimeout)"
+ },
+ "https://www.molex.com/pdm_docs/ps/PS-34900-0001.pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (ReadTimeout)"
+ },
+ "https://www.molex.com/pdm_docs/sd/015388100_sd.pdf": {
+  "fields": {},
+  "status": "Datasheet PDF has no text layer (scanned image)"
+ },
+ "https://www.molex.com/pdm_docs/sd/022112042_sd.pdf": {
+  "fields": {},
+  "status": "Datasheet read (18 page(s), 0 value(s) found)"
+ },
+ "https://www.molex.com/pdm_docs/sd/022272041_sd.pdf": {
+  "fields": {},
+  "status": "Datasheet read (4 page(s), 0 value(s) found)"
+ },
+ "https://www.molex.com/pdm_docs/sd/705430106_sd.pdf": {
+  "fields": {},
+  "status": "Datasheet PDF has no text layer (scanned image)"
+ },
+ "https://www.molex.com/pdm_docs/sd/901200122_sd.pdf": {
+  "fields": {},
+  "status": "Datasheet read (2 page(s), 0 value(s) found)"
+ },
+ "https://www.molex.com/webdocs/datasheets/pdf/en-us/0526100572_FFC_FPC_CONNECTORS.pdf": {
+  "fields": {},
+  "status": "Datasheet link is a web page, not a PDF"
+ },
+ "https://www.molex.com/webdocs/datasheets/pdf/en-us/2004711003_CRIMP_HOUSINGS.pdf": {
+  "fields": {},
+  "status": "Datasheet link is a web page, not a PDF"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=1-1773440-6&DocType=Data%20Sheet&DocLang=English&DocFormat=pdf&PartCntxt=1734248-5": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=102202&DocType=Customer%20Drawing&DocLang=English&DocFormat=pdf&PartCntxt=5-102202-1": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=114-13172&DocType=Specification+Or+Standard&DocLang=English&DocFormat=pdf&PartCntxt=2307185-3": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=114-13172&DocType=Specification+Or+Standard&DocLang=English&DocFormat=pdf&PartCntxt=2348036-5": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=146277&DocType=Customer%20Drawing&DocLang=English&PartCntxt=5-146277-5&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=146280&DocType=Customer%20Drawing&DocLang=English&PartCntxt=5-146280-2&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=146280&DocType=Customer%20Drawing&DocLang=English&PartCntxt=5-146280-3&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=1703494&DocType=Customer+Drawing&DocLang=English&DocFormat=pdf&PartCntxt=1-1703494-1": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=2141466&DocType=Customer+Drawing&DocLang=English&DocFormat=pdf&PartCntxt=2141466-1": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=2492104&DocType=Customer%20Drawing&DocLang=English&PartCntxt=2492104-4&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=4-1773458-0_AMPMODU_MTE_INTERCONNECT_SYS&DocType=Data%20Sheet&DocLang=English&DocFormat=pdf&PartCntxt=5-103735-4": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=969778&DocType=Customer%20Drawing&DocLang=English&PartCntxt=969778-4&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=Applicators-Partner-Vendors&DocType=Data%20Sheet&DocLang=English&PartCntxt=2296205-4&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=Applicators-Partner-Vendors&DocType=Data%20Sheet&DocLang=English&PartCntxt=640456-2&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=Applicators-Partner-Vendors&DocType=Data%20Sheet&DocLang=English&PartCntxt=640456-4&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ },
+ "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=C_1670915&DocType=Customer%20Drawing&DocLang=English&PartCntxt=1-1670915-1&DocFormat=pdf": {
+  "fields": {},
+  "status": "Datasheet not retrievable (HTTP 403)"
+ }
+}

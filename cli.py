@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 
 from connector_agent.agent import ConnectorFactorAgent, RunConfig
 from connector_agent.categories import CATEGORIES
+from connector_agent.datasheet import DatasheetReader
 from connector_agent.digikey import client_from_env
 from connector_agent.models import Confidence
 from connector_agent import report
@@ -51,8 +52,12 @@ def main(argv=None) -> int:
     cfg = RunConfig(baseline=a.baseline, comparisons=a.compare, categories=a.categories, pins=a.pins,
                     target_qty=a.qty, min_confidence=Confidence(a.min_confidence),
                     max_results_per_search=a.max_results)
-    agent = ConnectorFactorAgent(source, progress=lambda f, m: print(f"[{f:4.0%}] {m}", file=sys.stderr))
+    reader = DatasheetReader(ROOT / "data" / "demo" / "datasheet_extracts.json", ROOT / "data" / "spec_overrides.csv",
+                             allow_download=a.live)
+    agent = ConnectorFactorAgent(source, progress=lambda f, m: print(f"[{f:4.0%}] {m}", file=sys.stderr),
+                                 datasheets=reader)
     res = agent.run(cfg)
+    reader.save()
 
     print("\n" + report.summary_table(res).to_markdown(index=False))
     print("\n" + report.pairs_table(res)[

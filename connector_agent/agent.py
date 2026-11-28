@@ -141,8 +141,10 @@ def _cand_key(c: Candidate, target: int = 2500):
 
 
 class ConnectorFactorAgent:
-    def __init__(self, source: DataSource, progress: Optional[Callable[[float, str], None]] = None):
+    def __init__(self, source: DataSource, progress: Optional[Callable[[float, str], None]] = None,
+                 datasheets=None):
         self.source = source
+        self.datasheets = datasheets  # optional DatasheetReader
         self.progress = progress or (lambda f, m: None)
         self.result: Optional[RunResult] = None
 
@@ -372,6 +374,16 @@ class ConnectorFactorAgent:
                        if c.match.confidence == best.match.confidence
                        and c.match.score_pct >= best.match.score_pct - cfg.alternative_window]
             pr.alternatives = similar[:3]
+            if self.datasheets is not None:  # datasheet evidence for the selected pair, then re-score
+                notes = self.datasheets.enrich(base) + self.datasheets.enrich(best.part)
+                if notes:
+                    pr.match = compare_parts(base, best.part, cat.key)
+                    self.log("info", cell, f"{name}: datasheet evidence added ({'; '.join(notes)}); "
+                                           f"re-scored {pr.match.score_pct:.0f}% {pr.match.confidence.value}")
+                    if pr.match.rejected:
+                        pr.reason = "Rejected after datasheet review: " + "; ".join(pr.match.rejection_reasons)
+                        self.log("warn", cell, f"{name}: {pr.reason}")
+                        continue
             pr.selection_reason = self._explain_selection(best, accepted, similar)
             self.log("info", cell, f"{name}: selected {best.part.mpn} — {pr.selection_reason}")
             self._price_and_factor(cfg, pr)

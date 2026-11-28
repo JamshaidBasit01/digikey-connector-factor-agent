@@ -409,6 +409,24 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
             b.put("uv", pval, "UV Resistant", pname)
             break
 
+    # Mating style: how the connector mates, derived from the stated type, mounting and lock.
+    ctype = b.specs.get("connector_type")
+    if ctype:
+        app_v = b.specs.get("application")
+        if app_v is not None and APP_FPC in application_set(app_v.value):
+            side = b.specs.get("contact_side")
+            lock = b.specs.get("locking")
+            style_txt = (f"FPC/FFC insertion, {side.value.lower() if side else 'contact side not listed'}, "
+                         f"{lock.value.lower() if lock else 'actuator not listed'}")
+        else:
+            mount = b.specs.get("mounting")
+            lock = b.specs.get("locking")
+            style_txt = (f"{ctype.value}, {mount.value if mount else 'mounting not listed'}, "
+                         f"{lock.value.lower() if lock else 'lock not listed'}")
+        b.put("mating_style", style_txt, style_txt.lower(), None, inferred=True,
+              note="Derived from connector type, mounting and locking")
+        b.specs["mating_style"].source = "Derived from listed connector type, mounting and locking"
+
     # Electrical and environmental
     b.simple("current", units.parse_current_a)
     b.simple("voltage", units.parse_voltage_v)

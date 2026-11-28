@@ -82,6 +82,7 @@ class Part:
     quantity_available: Optional[int] = None
     in_scope: bool = True  # connector body in a supported Digi-Key category
     scope_reason: str = ""
+    datasheet_status: str = "Datasheet not read"
 
     def spec(self, key: str) -> Optional[SpecValue]:
         return self.specs.get(key)

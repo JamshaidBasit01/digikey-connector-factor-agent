@@ -67,6 +67,8 @@ def pairs_table(res: RunResult) -> pd.DataFrame:
             "Baseline datasheet": pr.baseline.datasheet_url if pr.baseline else None,
             "Comparison Digi-Key link": pr.comparison.product_url if pr.comparison else None,
             "Comparison datasheet": pr.comparison.datasheet_url if pr.comparison else None,
+            "Baseline datasheet status": pr.baseline.datasheet_status if pr.baseline else None,
+            "Comparison datasheet status": pr.comparison.datasheet_status if pr.comparison else None,
             "Baseline retrieved (UTC)": pr.baseline.retrieved_at if pr.baseline else None,
             "Comparison retrieved (UTC)": pr.comparison.retrieved_at if pr.comparison else None,
             "Currency": res.currency,

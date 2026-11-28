@@ -47,7 +47,7 @@ An agent that compares connector prices across manufacturers using **Digi-Key da
 pip install -r requirements.txt
 streamlit run app.py          # web UI
 python cli.py --demo          # command line
-python -m pytest              # 77 rule, end-to-end, security and live-data regression tests
+python -m pytest              # 83 rule, end-to-end, security, live-data and datasheet tests
 ```
 
 **Live Digi-Key data:**
@@ -117,7 +117,16 @@ Further rules that came out of the run:
 
 ## Scope and limitations
 
-- **Specification sources.** Characteristics come from Digi-Key's parametric listing data. Each part's datasheet link is recorded and shown, but datasheet contents are not parsed automatically. Characteristics missing from the listing appear as **Unknown**. Automated datasheet extraction is a planned optional extension.
+- **Specification sources.** Characteristics come from three sources, and each value records which one it came from:
+  1. **Digi-Key listing.** The parametric listing data.
+  2. **Manufacturer datasheet.**
+     - For each selected pair, the agent downloads the linked PDF and extracts current, voltage, temperature, wire gauge, IP and UV ratings, cited as *Datasheet p.N*.
+     - Extraction is rule-based, needs no AI service, and has no cost.
+     - It only fills values the listing leaves Unknown and never overwrites a listed value.
+     - Each part shows a datasheet status: read, web page rather than PDF, scanned image, or blocked by the manufacturer's site.
+     - Many linked documents are mechanical drawings without ratings, so the agent leaves those values Unknown rather than guessing.
+  3. **Engineer-verified overrides.** Values entered in `data/spec_overrides.csv` (manufacturer, mpn, field, value, source), for example from a product specification document.
+- **Mating style.** Reported for every part, derived from the listed connector type, mounting and locking (for example *"Receptacle, Free Hanging (In-Line), latch"*, or *"FPC/FFC insertion, bottom, flip lock"*). It is shown for review but not scored separately, because the characteristics it is built from are already scored.
 - **Coverage.** Results depend on what Digi-Key stocks. In the live run, Lear was not listed on Digi-Key, and Hirschmann was listed only for circular and sensor products, with no rectangular or FPC connectors. The agent then reports *"Manufacturer not found on Digi-Key"* or *"No comparable part"* instead of forcing a match.
 - **Overlapping categories.** Sealed and unsealed describe construction, while wire-to-board and the other categories describe application, so a part can appear in two of them. Each category is still analysed separately.
 - **Demo data.** The synthetic catalog is for demonstrating behaviour only. Use live data or a recorded snapshot for pricing decisions.
