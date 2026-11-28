@@ -1,0 +1,23 @@
+<svg width="256" height="256" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"
+ role="img" aria-label="PinFactor logo">
+<defs>
+ <linearGradient id="pfg-fav" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#06B6D4"/>
+ </linearGradient>
+ <linearGradient id="pfs-fav" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+ </linearGradient>
+</defs>
+<rect class="pf-tile" x="2" y="2" width="60" height="60" rx="15" fill="url(#pfg-fav)"/>
+<rect x="2" y="2" width="60" height="30" rx="15" fill="url(#pfs-fav)"/>
+<g class="pf-plug">
+ <rect x="9" y="19" width="19" height="26" rx="5" fill="#F8FAFC"/>
+ <rect x="13" y="24" width="3" height="16" rx="1.5" fill="#2563EB" opacity=".35"/>
+ <rect class="pf-pin" x="27" y="23.5" width="11" height="3.2" rx="1.6" fill="#E0F2FE"/>
+ <rect class="pf-pin" x="27" y="30.4" width="11" height="3.2" rx="1.6" fill="#E0F2FE"/>
+ <rect class="pf-pin" x="27" y="37.3" width="11" height="3.2" rx="1.6" fill="#E0F2FE"/>
+</g>
+<path class="pf-socket" d="M41 17.5 H50 a5 5 0 0 1 5 5 V41.5 a5 5 0 0 1 -5 5 H41" fill="none" stroke="#F8FAFC"
+ stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle class="pf-spark" cx="39.5" cy="32" r="2.4" fill="#FDE68A"/>
+</svg>

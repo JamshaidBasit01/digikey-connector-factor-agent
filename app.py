@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
-from connector_agent import report
+from connector_agent import brand, report
 from connector_agent.agent import ConnectorFactorAgent, RunConfig
 from connector_agent.categories import CATEGORIES
 from connector_agent.datasheet import DatasheetReader
@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 SNAPSHOT = ROOT / "data" / "demo" / "live_snapshot.json.gz"
 
-st.set_page_config(page_title="Connector Price Factor Agent", page_icon=":material/cable:", layout="wide")
+st.set_page_config(page_title=f"{brand.NAME} · {brand.TAGLINE}", page_icon=str(ROOT / "assets" / "pinfactor.png"),
+                   layout="wide")
 
 st.markdown("""
 <style>
@@ -71,8 +72,12 @@ html, body, [class*="css"], .stMarkdown, .stText { font-family: 'Inter', sans-se
   .stTabs [data-baseweb="tab"] { padding: 6px 12px; font-size: .85rem; }
   [data-testid="stMetric"] { padding: 10px 12px; }
 }
-</style>
+""" + brand.CSS + """</style>
 """, unsafe_allow_html=True)
+
+if not st.session_state.get("splash_shown"):  # animated splash once per browser session
+    st.session_state["splash_shown"] = True
+    st.markdown(brand.splash_html(), unsafe_allow_html=True)
 
 STATUS_COLORS = {
     "Match": "background-color: rgba(34,197,94,0.18)",
@@ -133,6 +138,7 @@ def env_creds() -> tuple[str, str]:
 
 # ----------------------------------------------------------------------------- sidebar
 with st.sidebar:
+    st.markdown(brand.sidebar_html(), unsafe_allow_html=True)
     st.header("Inputs")
     DATASET = "Digi-Key dataset (retrieved)"
     modes = ([DATASET] if SNAPSHOT.exists() else []) + ["Live Digi-Key API"]
@@ -173,17 +179,8 @@ with st.sidebar:
     run = st.button("Run agent", type="primary", width="stretch")
 
 # ----------------------------------------------------------------------------- header
-st.markdown("""
-<div class="hero">
-  <h1>Connector Manufacturer Price Factor Agent</h1>
-  <p>Matches connectors across manufacturers on the maximum available specification set, prices each part at the
-  Digi-Key break closest to the target quantity, and computes manufacturer price factors per pin count.</p>
-  <span class="pill">30+ characteristics · must / important / secondary</span>
-  <span class="pill">Unknown is never a match</span>
-  <span class="pill">Authorized Digi-Key pricing · USD</span>
-  <span class="pill">Every value sourced</span>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(brand.hero_html(["30+ characteristics · must / important / secondary", "Unknown is never a match",
+                              "Authorized Digi-Key pricing · USD", "Every value sourced"]), unsafe_allow_html=True)
 
 if run:
     comparisons = [c.strip() for c in comparisons if c and c.strip()]

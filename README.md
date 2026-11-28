@@ -1,4 +1,8 @@
-# Connector Manufacturer Price Factor Agent
+<p align="center"><img src="assets/pinfactor.svg" width="96" alt="PinFactor logo"></p>
+
+# PinFactor: Connector Manufacturer Price Factor Agent
+
+*Connector Price Intelligence*
 
 An agent that compares connector prices across manufacturers using **Digi-Key data**. It does not stop at pin count. It matches parts on every characteristic available and prices them at the quantity break closest to your target. It then reports how much more or less each manufacturer costs than a baseline, with the evidence behind every number.
 
