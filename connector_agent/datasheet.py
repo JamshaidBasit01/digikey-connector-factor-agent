@@ -57,6 +57,22 @@ _PATTERNS: list[tuple[str, re.Pattern, Callable[[re.Match], object], Callable[[r
 ]
 
 
+def friendly_status(status: str) -> str:
+    """Plain-language datasheet status (also rewrites technical wording stored in older caches)."""
+    s = status or ""
+    m = re.match(r"Datasheet not retrievable \((.*)\)", s)
+    if not m:
+        return s
+    why = m.group(1)
+    if why in ("HTTP 401", "HTTP 403"):
+        return "Manufacturer website blocks automated datasheet access"
+    if why in ("HTTP 404", "HTTP 410"):
+        return "Datasheet link is no longer available"
+    if "Timeout" in why:
+        return "Manufacturer website did not respond in time"
+    return "Manufacturer website was unavailable"
+
+
 class DatasheetReader:
     def __init__(self, cache_path: Optional[Path] = None, overrides_path: Optional[Path] = None,
                  allow_download: bool = True):
@@ -148,7 +164,7 @@ class DatasheetReader:
                                         part.datasheet_url, note="Spec override file")
             notes.append(f"{key} from engineer-verified override")
         ds = self.extract(part.datasheet_url)
-        part.datasheet_status = ds["status"]
+        part.datasheet_status = friendly_status(ds["status"])
         for key, hit in ds["fields"].items():
             current = part.specs.get(key)
             if current is not None and not current.inferred:

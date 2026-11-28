@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 SNAPSHOT = ROOT / "data" / "demo" / "live_snapshot.json.gz"
 
-st.set_page_config(page_title="Connector Price Factor Agent", page_icon="🔌", layout="wide")
+st.set_page_config(page_title="Connector Price Factor Agent", page_icon=":material/cable:", layout="wide")
 
 st.markdown("""
 <style>
@@ -81,7 +81,8 @@ STATUS_COLORS = {
     "Conflict": "background-color: rgba(239,68,68,0.24)",
     "Unknown": "background-color: rgba(128,128,128,0.18)",
 }
-CONF_BADGE = {"High": "🟢 High", "Medium": "🟡 Medium", "Low": "🔴 Low", "Rejected": "⛔ Rejected"}
+CONF_BADGE = {"High": ":green-badge[High]", "Medium": ":orange-badge[Medium]", "Low": ":red-badge[Low]",
+              "Rejected": ":gray-badge[Rejected]"}
 
 
 def md(text) -> str:
@@ -174,7 +175,7 @@ with st.sidebar:
 # ----------------------------------------------------------------------------- header
 st.markdown("""
 <div class="hero">
-  <h1>🔌 Connector Manufacturer Price Factor Agent</h1>
+  <h1>Connector Manufacturer Price Factor Agent</h1>
   <p>Matches connectors across manufacturers on the maximum available specification set, prices each part at the
   Digi-Key break closest to the target quantity, and computes manufacturer price factors per pin count.</p>
   <span class="pill">30+ characteristics · must / important / secondary</span>
@@ -233,8 +234,8 @@ if res is None:
 
 # ----------------------------------------------------------------------------- results
 if res.origin == "snapshot":
-    when = res.source_description.split("(")[-1].split(",")[0]
-    st.info(f"**Source:** Digi-Key Product Information API v4 · retrieved {when[:16].replace('T', ' ')} UTC · USD. "
+    when = report.nice_time(res.source_description.split("(")[-1].split(",")[0])
+    st.info(f"**Source:** Digi-Key Product Information API v4 · retrieved {when} · USD. "
             "Prices are as listed on the retrieval date; select *Live Digi-Key API* for current prices.")
 
 valid = sum(p.included for p in res.pairs)
@@ -245,10 +246,11 @@ c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Comparisons", len(res.pairs))
 c2.metric("Valid factors (in averages)", valid)
 c3.metric("No comparable part", no_part)
-c4.metric("Price unavailable / currency", no_price)
+c4.metric("Price unavailable", no_price)
 c5.metric("Low-confidence matches", low)
-st.caption(md(f"Baseline {res.config.baseline} vs {', '.join(res.config.comparisons)} · Source: {res.source_description} · "
-              f"Currency {res.currency} · Target {res.config.target_qty:,} units · Run {res.started_at} UTC"))
+st.caption(md(f"Baseline {res.config.baseline} vs {', '.join(res.config.comparisons)} · "
+              f"Source: {report.nice_time(res.source_description)} · Currency {res.currency} · "
+              f"Target {res.config.target_qty:,} units · Run {report.nice_time(res.started_at)}"))
 
 tab_sum, tab_pairs, tab_ev, tab_trace, tab_dl = st.tabs(
     ["Manufacturer summary", "Spec match & pricing", "Evidence per pair", "Agent trace", "Downloads"])
@@ -306,7 +308,7 @@ with tab_ev:
                     return
                 dk_pn = md(price.digikey_pn if price else part.digikey_pn) or "—"
                 st.markdown(f"**{md(part.manufacturer)} {md(part.mpn)}**  \nDigi-Key PN: {dk_pn}"
-                            f"  \n{md(part.description)}  \nStatus: {md(part.status)} · retrieved {md(part.retrieved_at)}")
+                            f"  \n{md(part.description)}  \nStatus: {md(part.status)} · retrieved {md(report.nice_time(part.retrieved_at))}")
                 links = []
                 if part.product_url:
                     links.append(f"[Digi-Key listing]({part.product_url})")

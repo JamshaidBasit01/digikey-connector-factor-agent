@@ -65,3 +65,18 @@ def test_mating_style_derived_and_not_scored():
     assert f.status.value == "Conflict"
     m_same = compare_parts(a, part(BASE, mpn="P3"), "wire_to_wire")
     assert m.counts["compared"] == m_same.counts["compared"]  # mating style is reported, not counted
+
+
+def test_friendly_status_hides_technical_wording():
+    from connector_agent.datasheet import friendly_status
+    assert friendly_status("Datasheet not retrievable (HTTP 403)") == "Manufacturer website blocks automated datasheet access"
+    assert friendly_status("Datasheet not retrievable (ReadTimeout)") == "Manufacturer website did not respond in time"
+    assert "Error" not in friendly_status("Datasheet not retrievable (ConnectionError)")
+    assert friendly_status("Datasheet read (2 page(s), 1 value(s) found)").startswith("Datasheet read")
+
+
+def test_nice_time_formats_iso_timestamps():
+    from connector_agent.report import nice_time
+    assert nice_time("2026-11-28T09:10:41+00:00") == "28 Nov 2026, 09:10 UTC"
+    assert nice_time("dataset (2026-11-28T10:17:43+00:00, USD)", False) == "dataset (28 Nov 2026, 10:17, USD)"
+    assert nice_time(None) == ""

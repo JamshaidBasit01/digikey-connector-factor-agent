@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from dataclasses import asdict, is_dataclass
 from enum import Enum
 from typing import Optional
@@ -11,6 +12,18 @@ import pandas as pd
 
 from .agent import PairResult, RunResult
 from .models import Part, PriceSelection, Status
+
+
+_ISO = re.compile(r"(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]00:?00)?")
+_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def nice_time(text, utc: bool = True) -> str:
+    """Rewrite ISO-8601 UTC timestamps in text as '28 Nov 2026, 10:17 UTC'."""
+    if text is None:
+        return ""
+    return _ISO.sub(lambda m: f"{int(m.group(3))} {_MONTHS[int(m.group(2)) - 1]} {m.group(1)}, "
+                              f"{m.group(4)}:{m.group(5)}" + (" UTC" if utc else ""), str(text))
 
 
 def _money(p: Optional[PriceSelection]) -> Optional[float]:
@@ -69,8 +82,8 @@ def pairs_table(res: RunResult) -> pd.DataFrame:
             "Comparison datasheet": pr.comparison.datasheet_url if pr.comparison else None,
             "Baseline datasheet status": pr.baseline.datasheet_status if pr.baseline else None,
             "Comparison datasheet status": pr.comparison.datasheet_status if pr.comparison else None,
-            "Baseline retrieved (UTC)": pr.baseline.retrieved_at if pr.baseline else None,
-            "Comparison retrieved (UTC)": pr.comparison.retrieved_at if pr.comparison else None,
+            "Baseline retrieved (UTC)": nice_time(pr.baseline.retrieved_at, False) if pr.baseline else None,
+            "Comparison retrieved (UTC)": nice_time(pr.comparison.retrieved_at, False) if pr.comparison else None,
             "Currency": res.currency,
         })
     return pd.DataFrame(rows)
@@ -89,14 +102,14 @@ def all_price_breaks_table(res: RunResult) -> pd.DataFrame:
                 rows.append({"Role": role, "Manufacturer": part.manufacturer, "MPN": part.mpn,
                              "Digi-Key PN": part.digikey_pn, "Packaging": "—", "Break quantity": None,
                              "Unit price": None, "Currency": part.currency, "Selected": "Price unavailable",
-                             "Retrieved (UTC)": part.retrieved_at})
+                             "Retrieved (UTC)": nice_time(part.retrieved_at, False)})
             for b in sorted(part.price_breaks, key=lambda x: (x.package, x.quantity)):
                 chosen = bool(sel and b.quantity == sel.quantity and b.digikey_pn == sel.digikey_pn
                               and b.package == sel.package)
                 rows.append({"Role": role, "Manufacturer": part.manufacturer, "MPN": part.mpn,
                              "Digi-Key PN": b.digikey_pn, "Packaging": b.package, "Break quantity": b.quantity,
                              "Unit price": b.unit_price, "Currency": part.currency,
-                             "Selected": "Yes" if chosen else "", "Retrieved (UTC)": part.retrieved_at})
+                             "Selected": "Yes" if chosen else "", "Retrieved (UTC)": nice_time(part.retrieved_at, False)})
     return pd.DataFrame(rows)
 
 
@@ -237,9 +250,9 @@ def _style_sheet(ws, title: str, subtitle: str):
 
 def to_excel(res: RunResult) -> bytes:
     buf = io.BytesIO()
-    when = (res.started_at or "")[:16].replace("T", " ")
     sub = (f"Baseline {res.config.baseline} vs {', '.join(res.config.comparisons)} · target "
-           f"{res.config.target_qty:,} units · {res.currency} · {res.source_description} · run {when} UTC")
+           f"{res.config.target_qty:,} units · {res.currency} · {nice_time(res.source_description)} · "
+           f"run {nice_time(res.started_at)}")
     sheets = [
         ("Manufacturer summary", summary_table(res), "Manufacturer price-factor summary"),
         ("Spec match & pricing", pairs_table(res), "Specification match and pricing by pin count"),
@@ -247,7 +260,7 @@ def to_excel(res: RunResult) -> bytes:
         ("Price breaks", all_price_breaks_table(res), "All listed Digi-Key price breaks (selected break marked)"),
         ("Agent trace", trace_table(res), "Decision log"),
         ("Run info", pd.DataFrame([
-            {"Item": "Data source", "Value": res.source_description},
+            {"Item": "Data source", "Value": nice_time(res.source_description)},
             {"Item": "Baseline manufacturer", "Value": res.config.baseline},
             {"Item": "Comparison manufacturers", "Value": ", ".join(res.config.comparisons)},
             {"Item": "Currency", "Value": res.currency},
@@ -255,8 +268,8 @@ def to_excel(res: RunResult) -> bytes:
             {"Item": "Minimum confidence in averages", "Value": res.config.min_confidence.value},
             {"Item": "Factor definition", "Value": "Comparison unit price ÷ baseline unit price at each part's "
                                                   "listed break closest to the target quantity"},
-            {"Item": "Run started (UTC)", "Value": res.started_at},
-            {"Item": "Run finished (UTC)", "Value": res.finished_at},
+            {"Item": "Run started (UTC)", "Value": nice_time(res.started_at, False)},
+            {"Item": "Run finished (UTC)", "Value": nice_time(res.finished_at, False)},
         ]), "Run parameters and definitions"),
     ]
     with pd.ExcelWriter(buf, engine="openpyxl") as xw:
@@ -298,7 +311,7 @@ def to_markdown(res: RunResult) -> str:
         f"- **Baseline:** {res.config.baseline}",
         f"- **Compared:** {', '.join(res.config.comparisons)}",
         f"- **Target quantity:** {res.config.target_qty:,} · **Currency:** {res.currency}",
-        f"- **Source:** {res.source_description} · run {res.started_at} UTC",
+        f"- **Source:** {nice_time(res.source_description)} · run {nice_time(res.started_at)}",
         "",
         "## Manufacturer summary",
         "",
@@ -320,5 +333,5 @@ def to_markdown(res: RunResult) -> str:
             seen.add((p.manufacturer, p.mpn))
             dk = f"[Digi-Key]({p.product_url})" if p.product_url else "Digi-Key link not available"
             ds = f"[Datasheet]({p.datasheet_url})" if p.datasheet_url else "datasheet link not available"
-            lines.append(f"- {_md_cell(p.manufacturer)} {_md_cell(p.mpn)}: {dk} · {ds} · retrieved {p.retrieved_at}")
+            lines.append(f"- {_md_cell(p.manufacturer)} {_md_cell(p.mpn)}: {dk} · {ds} · retrieved {nice_time(p.retrieved_at)}")
     return "\n".join(lines)
