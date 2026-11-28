@@ -168,31 +168,99 @@ def specs_long_table(res: RunResult) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
+_HEADER_FILL = "1F3A5F"
+_BAND_FILL = "F3F6FA"
+_STATUS_FILL = {"Match": "DCFCE7", "Match (inferred)": "ECFDF5", "Partial": "FEF3C7",
+                "Conflict": "FEE2E2", "Unknown": "E5E7EB", "Yes": "DCFCE7", "No": "FEE2E2",
+                "High": "DCFCE7", "Medium": "FEF3C7", "Low": "FEE2E2"}
+
+
+def _style_sheet(ws, title: str, subtitle: str):
+    """Title rows, styled header, banding, number formats, links, filters and frozen panes."""
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+
+    n_cols = ws.max_column
+    ws.insert_rows(1, 2)
+    ws["A1"] = title
+    ws["A1"].font = Font(bold=True, size=14, color=_HEADER_FILL)
+    ws["A2"] = subtitle
+    ws["A2"].font = Font(italic=True, size=9, color="64748B")
+    thin = Side(style="thin", color="D0D7E2")
+    header_row = 3
+    for c in ws[header_row]:
+        c.font = Font(bold=True, color="FFFFFF")
+        c.fill = PatternFill("solid", fgColor=_HEADER_FILL)
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = Border(bottom=thin)
+    ws.row_dimensions[header_row].height = 32
+    headers = {c.column: str(c.value or "") for c in ws[header_row]}
+    for row in ws.iter_rows(min_row=header_row + 1, max_row=ws.max_row):
+        banded = (row[0].row - header_row) % 2 == 0
+        for c in row:
+            h = headers.get(c.column, "")
+            if c.data_type == "f":  # formula-injection guard: listing text stays text
+                c.data_type = "s"
+            c.alignment = Alignment(vertical="top", wrap_text=True)
+            c.border = Border(bottom=Side(style="hair", color="E2E8F0"))
+            if banded:
+                c.fill = PatternFill("solid", fgColor=_BAND_FILL)
+            fill = _STATUS_FILL.get(str(c.value)) if h in ("Status", "Confidence", "In average", "Selected") else None
+            if fill:
+                c.fill = PatternFill("solid", fgColor=fill)
+            if isinstance(c.value, (int, float)) and not isinstance(c.value, bool):
+                if "price" in h.lower() or h == "Unit price":
+                    c.number_format = "#,##0.0000"
+                elif h == "Factor":
+                    c.number_format = "0.000"
+                elif h == "Match %":
+                    c.number_format = "0.0"
+                elif "quantity" in h.lower() or h == "Pins":
+                    c.number_format = "#,##0"
+                c.alignment = Alignment(horizontal="right", vertical="top")
+            if isinstance(c.value, str) and c.value.startswith(("https://", "http://")):
+                c.hyperlink = c.value
+                c.value = "Datasheet" if "datasheet" in h.lower() else "Digi-Key"
+                c.font = Font(color="2563EB", underline="single")
+    for col in range(1, n_cols + 1):
+        letter = get_column_letter(col)
+        longest = max((len(str(ws.cell(r, col).value or "")) for r in range(header_row, min(ws.max_row, 300) + 1)),
+                      default=10)
+        ws.column_dimensions[letter].width = min(max(11, longest + 2), 55)
+    ws.freeze_panes = ws.cell(header_row + 1, 1)
+    if ws.max_row > header_row:
+        ws.auto_filter.ref = f"A{header_row}:{get_column_letter(n_cols)}{ws.max_row}"
+    ws.sheet_view.showGridLines = False
+
+
 def to_excel(res: RunResult) -> bytes:
     buf = io.BytesIO()
-    with pd.ExcelWriter(buf, engine="openpyxl") as xw:
-        summary_table(res).to_excel(xw, sheet_name="Manufacturer summary", index=False)
-        pairs_table(res).to_excel(xw, sheet_name="Spec match & pricing", index=False)
-        specs_long_table(res).to_excel(xw, sheet_name="Field-by-field evidence", index=False)
-        all_price_breaks_table(res).to_excel(xw, sheet_name="Price breaks", index=False)
-        trace_table(res).to_excel(xw, sheet_name="Agent trace", index=False)
-        pd.DataFrame([
+    when = (res.started_at or "")[:16].replace("T", " ")
+    sub = (f"Baseline {res.config.baseline} vs {', '.join(res.config.comparisons)} · target "
+           f"{res.config.target_qty:,} units · {res.currency} · {res.source_description} · run {when} UTC")
+    sheets = [
+        ("Manufacturer summary", summary_table(res), "Manufacturer price-factor summary"),
+        ("Spec match & pricing", pairs_table(res), "Specification match and pricing by pin count"),
+        ("Field-by-field evidence", specs_long_table(res), "Characteristic-level comparison with sources"),
+        ("Price breaks", all_price_breaks_table(res), "All listed Digi-Key price breaks (selected break marked)"),
+        ("Agent trace", trace_table(res), "Decision log"),
+        ("Run info", pd.DataFrame([
             {"Item": "Data source", "Value": res.source_description},
+            {"Item": "Baseline manufacturer", "Value": res.config.baseline},
+            {"Item": "Comparison manufacturers", "Value": ", ".join(res.config.comparisons)},
             {"Item": "Currency", "Value": res.currency},
             {"Item": "Target quantity", "Value": res.config.target_qty},
             {"Item": "Minimum confidence in averages", "Value": res.config.min_confidence.value},
+            {"Item": "Factor definition", "Value": "Comparison unit price ÷ baseline unit price at each part's "
+                                                  "listed break closest to the target quantity"},
             {"Item": "Run started (UTC)", "Value": res.started_at},
             {"Item": "Run finished (UTC)", "Value": res.finished_at},
-        ]).to_excel(xw, sheet_name="Run info", index=False)
-        for ws in xw.book.worksheets:
-            for row in ws.iter_rows():
-                for c in row:
-                    # Formula injection guard: listing text such as "=HYPERLINK(...)" must stay text.
-                    if c.data_type == "f":
-                        c.data_type = "s"
-            for col in ws.columns:
-                width = max(len(str(c.value or "")) for c in col[:200])
-                ws.column_dimensions[col[0].column_letter].width = min(max(10, width + 2), 70)
+        ]), "Run parameters and definitions"),
+    ]
+    with pd.ExcelWriter(buf, engine="openpyxl") as xw:
+        for name, df, title in sheets:
+            df.to_excel(xw, sheet_name=name, index=False)
+            _style_sheet(xw.book[name], title, sub)
     return buf.getvalue()
 
 
@@ -221,7 +289,7 @@ def to_json(res: RunResult) -> str:
 def to_markdown(res: RunResult) -> str:
     pairs = pairs_table(res)
     lines = [
-        "# Connector manufacturer price factors",
+        "# Connector Manufacturer Price Factor Report",
         *(["", "> **SYNTHETIC demo data** — invented parts and prices; not for pricing decisions."]
           if res.origin == "synthetic" else []),
         "",

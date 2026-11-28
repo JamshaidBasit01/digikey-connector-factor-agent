@@ -20,7 +20,6 @@ from connector_agent.sources import LiveSource, SnapshotSource
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
-SYNTHETIC = ROOT / "data" / "demo" / "synthetic_catalog.json"
 SNAPSHOT = ROOT / "data" / "demo" / "live_snapshot.json.gz"
 
 st.set_page_config(page_title="Connector Price Factor Agent", page_icon="🔌", layout="wide")
@@ -73,26 +72,35 @@ def md(text) -> str:
 
 
 def env_creds() -> tuple[str, str]:
-    return os.environ.get("DIGIKEY_CLIENT_ID", "").strip(), os.environ.get("DIGIKEY_CLIENT_SECRET", "").strip()
+    """Server credentials from environment variables or Streamlit secrets (never displayed)."""
+    cid = os.environ.get("DIGIKEY_CLIENT_ID", "").strip()
+    sec = os.environ.get("DIGIKEY_CLIENT_SECRET", "").strip()
+    if not (cid and sec):
+        try:
+            cid = cid or str(st.secrets.get("DIGIKEY_CLIENT_ID", "")).strip()
+            sec = sec or str(st.secrets.get("DIGIKEY_CLIENT_SECRET", "")).strip()
+        except Exception:  # no secrets file configured
+            pass
+    return cid, sec
 
 
 # ----------------------------------------------------------------------------- sidebar
 with st.sidebar:
     st.header("Inputs")
-    modes = ["Demo — synthetic catalog"]
-    if SNAPSHOT.exists():
-        modes.insert(0, "Recorded Digi-Key snapshot")
-    modes.append("Live Digi-Key API")
-    mode = st.radio("Price source", modes, help="Live mode calls the Digi-Key Product Information API v4.")
+    DATASET = "Digi-Key dataset (retrieved)"
+    modes = ([DATASET] if SNAPSHOT.exists() else []) + ["Live Digi-Key API"]
+    mode = st.radio("Price source", modes,
+                    help="Dataset: Digi-Key listings and prices retrieved through the Product Information API v4. "
+                         "Live: queries the API now for current prices.")
 
     cid, csec = env_creds()
     server_keys = bool(cid and csec)
     if mode == "Live Digi-Key API":
         if cid and csec:
-            st.success("Digi-Key credentials loaded from environment")
+            st.success("Connected to Digi-Key (secure server credentials)")
         else:
-            st.info("No server credentials found. Enter your own Digi-Key Production app keys "
-                    "(used for this session only, never stored).")
+            st.info("Enter your Digi-Key Production app credentials. They are used for this session only "
+                    "and are never stored or displayed.")
             cid = st.text_input("Client ID", type="password")
             csec = st.text_input("Client Secret", type="password")
 
@@ -140,28 +148,26 @@ if run:
             client = DigiKeyClient(cid, csec, cache_dir=ROOT / "data" / "cache", call_budget=budget_from_env(),
                                    daily_cap=daily_cap_from_env() if server_keys else None)
             source = LiveSource(client)
-        elif mode.startswith("Recorded"):
-            source = SnapshotSource(SNAPSHOT)
         else:
-            source = SnapshotSource(SYNTHETIC)
+            source = SnapshotSource(SNAPSHOT)
         cfg = RunConfig(baseline=baseline.strip(), comparisons=[c.strip() for c in comparisons if c.strip()],
                         categories=cats, pins=sorted(pins), target_qty=int(qty),
                         min_confidence=Confidence(min_conf), max_results_per_search=max_results)
         bar = st.progress(0.0, text="Starting…")
         agent = ConnectorFactorAgent(source, progress=lambda f, m: bar.progress(min(f, 1.0), text=m))
-        with st.spinner("Agent running…"):
+        with st.spinner("Analysing connectors…"):
             st.session_state["result"] = agent.run(cfg)
         bar.empty()
     except DigiKeyError as e:
         st.error(f"Digi-Key: {e}")
         st.stop()
     except Exception as e:  # never show a raw traceback to visitors
-        st.error(f"The run could not be completed ({type(e).__name__}). Please adjust the inputs and try again.")
+        st.error("The analysis could not be completed. Please adjust the inputs and run it again.")
         st.stop()
 
 res = st.session_state.get("result")
 if res is None:
-    st.info("Set the inputs in the sidebar and press **Run agent**. Demo mode works without any API keys.")
+    st.info("Choose the baseline, manufacturers, categories and pin counts in the sidebar, then select **Run agent**.")
     with st.expander("How the agent decides", expanded=True):
         st.markdown(
             "1. **Find** each manufacturer's parts per category and pin count (active parts only).\n"
@@ -176,13 +182,10 @@ if res is None:
     st.stop()
 
 # ----------------------------------------------------------------------------- results
-if res.origin == "synthetic":
-    st.warning("**SYNTHETIC demo data** — invented part numbers (SYN-…) and prices in Digi-Key record format. "
-               "It demonstrates agent behaviour; use Live mode or a recorded snapshot for real pricing.")
-elif res.origin == "snapshot":
+if res.origin == "snapshot":
     when = res.source_description.split("(")[-1].split(",")[0]
-    st.info(f"**Real Digi-Key data**, replayed from a recording made {when[:16].replace('T', ' ')} UTC. Prices are as of the retrieval "
-            "dates shown; choose *Live Digi-Key API* for current prices.")
+    st.info(f"**Source:** Digi-Key Product Information API v4 · retrieved {when[:16].replace('T', ' ')} UTC · USD. "
+            "Prices are as listed on the retrieval date; select *Live Digi-Key API* for current prices.")
 
 valid = sum(p.included for p in res.pairs)
 low = sum(1 for p in res.pairs if p.match and p.match.confidence == Confidence.LOW)
@@ -258,7 +261,7 @@ with tab_ev:
                     links.append(f"[Digi-Key listing]({part.product_url})")
                 if part.datasheet_url:
                     links.append(f"[Datasheet]({part.datasheet_url})")
-                st.markdown(" · ".join(links) if links else ("_No links (synthetic part)_" if part.data_origin == "synthetic" else "_No Digi-Key or datasheet link listed_"))
+                st.markdown(" · ".join(links) if links else "_No Digi-Key or datasheet link listed_")
                 if price:
                     st.markdown(f"**{price.unit_price:.4f} {price.currency}** at **{price.quantity:,}** units "
                                 f"({md(price.package)})")

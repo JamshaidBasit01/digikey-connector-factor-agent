@@ -162,7 +162,7 @@ class SnapshotSource:
         self.currency = meta.get("currency", "USD")
         when = meta.get("created_at", "unknown date")
         self.description = (
-            f"{'SYNTHETIC demo catalog' if self.origin == 'synthetic' else 'Recorded Digi-Key snapshot'}"
+            f"{'Synthetic test catalog' if self.origin == 'synthetic' else 'Digi-Key Product Information API v4 dataset'}"
             f" ({when}, {self.currency})"
         )
         self._mfrs = payload.get("manufacturers") or []
@@ -180,8 +180,7 @@ class SnapshotSource:
             out = [product_to_part(self._by_key[k]["product"], currency=self.currency,
                                    retrieved_at=self._by_key[k].get("retrieved_at", ""), data_origin=self.origin)
                    for k in self._searches[skey] if k in self._by_key]
-            log("info", f"Snapshot replay of recorded Digi-Key search: {len(out)} relevant products "
-                        "(only in-scope parts with a requested position count were kept)")
+            log("info", f"Digi-Key search results: {len(out)} connector listings with the requested position counts")
             return out
         out = []
         for rec in self._products:
