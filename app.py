@@ -51,6 +51,26 @@ html, body, [class*="css"], .stMarkdown, .stText { font-family: 'Inter', sans-se
                                      border-radius: 10px; padding: .6rem 1rem; }
 .stDownloadButton > button { border-radius: 10px; border: 1px solid #334155; }
 [data-testid="stExpander"] { border: 1px solid #1E293B; border-radius: 10px; background: #0F172A; }
+/* ---- responsive layout ---- */
+[data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 12px; }
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: min(100%, 150px); flex: 1 1 150px; }
+.st-key-partcards [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { flex: 1 1 360px; min-width: min(100%, 360px); }
+[data-testid="stMetricValue"] { font-size: clamp(1.3rem, 2.4vw, 2rem); }
+[data-testid="stMetricLabel"] p { white-space: normal !important; line-height: 1.25; }
+.stTabs [data-baseweb="tab-list"] { overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scrollbar-width: thin; }
+.stTabs [data-baseweb="tab"] { white-space: nowrap; flex: 0 0 auto; }
+[data-testid="stDataFrame"] { overflow: hidden; }
+[data-testid="stDataFrame"] > div { max-width: 100%; }
+.stMarkdown, .stCaption, [data-testid="stCaptionContainer"] { overflow-wrap: anywhere; word-break: break-word; }
+.stDownloadButton > button { width: 100%; }
+.hero h1 { font-size: clamp(1.2rem, 3.2vw, 1.7rem); }
+@media (max-width: 760px) {
+  .block-container { padding: 1rem 0.75rem 2rem 0.75rem; }
+  .hero { padding: 16px 16px; }
+  .hero p { font-size: .88rem; }
+  .stTabs [data-baseweb="tab"] { padding: 6px 12px; font-size: .85rem; }
+  [data-testid="stMetric"] { padding: 10px 12px; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -70,6 +90,31 @@ def md(text) -> str:
     for ch in "\\`*_{}[]()#+-.!|<>~":  # backslash first
         s = s.replace(ch, "\\" + ch)
     return s
+
+
+def grid(df: pd.DataFrame, height: int | None = None, pin: int = 1, config: dict | None = None,
+         max_rows_visible: int = 14, style=None):
+    """Render a table with a fixed width per column (no squeezed or overlapping columns).
+
+    Columns are sized from their header and content, key columns are pinned on the left, and the grid scrolls
+    horizontally and vertically inside its own frame when it is larger than the screen.
+    """
+    config = dict(config or {})
+    for i, col in enumerate(df.columns):
+        vals = df[col].astype(str) if len(df) else pd.Series([], dtype=str)
+        content = int(vals.str.len().quantile(0.9)) if len(vals) else 0
+        words = max((len(w) for w in str(col).split()), default=4)
+        chars = max(content, min(len(str(col)), 22), words)
+        width = int(min(max(chars * 7.6 + 30, 80), 440))
+        cfg = dict(config.get(col) or st.column_config.Column(col))
+        if not isinstance(cfg.get("width"), int):
+            cfg["width"] = width
+        if i < pin:
+            cfg["pinned"] = True
+        config[col] = cfg
+    if height is None:
+        height = min(36 * (len(df) + 1) + 4, 36 * (max_rows_visible + 1) + 4)
+    st.dataframe(style(df) if style else df, width="stretch", hide_index=True, height=height, column_config=config)
 
 
 def env_creds() -> tuple[str, str]:
@@ -209,7 +254,7 @@ tab_sum, tab_pairs, tab_ev, tab_trace, tab_dl = st.tabs(
     ["Manufacturer summary", "Spec match & pricing", "Evidence per pair", "Agent trace", "Downloads"])
 
 with tab_sum:
-    st.dataframe(report.summary_table(res), width="stretch", hide_index=True)
+    grid(report.summary_table(res), pin=1)
     st.markdown("##### Exploratory pin-count trends")
     any_trend = False
     for s in res.summaries:
@@ -222,7 +267,7 @@ with tab_sum:
             if s.trend and s.trend.r_squared is not None:
                 st.code(s.trend.formula() + f"    (R² = {s.trend.r_squared:.2f}, exploratory)")
             pts = pd.DataFrame({"Pins": list(s.factors_by_pin), "Factor": list(s.factors_by_pin.values())})
-            st.dataframe(pts, hide_index=True)
+            grid(pts, pin=1)
             if s.excluded:
                 st.caption("Excluded: " + md("; ".join(f"{p} pins — {r}" for p, r in s.excluded.items())))
     if not any_trend:
@@ -230,12 +275,13 @@ with tab_sum:
 
 with tab_pairs:
     df = report.pairs_table(res)
-    link_cols = {c: st.column_config.LinkColumn(c, display_text="open") for c in df.columns
-                 if "link" in c or "datasheet" in c}
-    st.dataframe(df, width="stretch", hide_index=True, column_config={
+    link_cols = {c: st.column_config.LinkColumn(c, display_text="open", width=110) for c in df.columns
+                 if ("link" in c or "datasheet" in c) and "status" not in c}
+    grid(df, pin=1, max_rows_visible=16, config={
         **link_cols,
         "Match %": st.column_config.NumberColumn(format="%.1f%%"),
         "Factor": st.column_config.NumberColumn(format="%.3f"),
+        "Differences or unknowns": st.column_config.TextColumn(width=420),
     })
     st.caption("Factor = comparison unit price ÷ baseline unit price at each part's break closest to the target. "
                "Rows with 'In average = No' are excluded from the summary for the stated reason.")
@@ -274,11 +320,11 @@ with tab_ev:
                     for n in price.notes:
                         st.caption("• " + md(n))
                     with st.expander("All listed price breaks"):
-                        st.dataframe(report.price_breaks_table(price), hide_index=True, width="stretch")
+                        grid(report.price_breaks_table(price), pin=1)
                 else:
                     st.error(md(price_reason or "Price unavailable"))
 
-        a, b = st.columns(2)
+        a, b = st.container(key="partcards").columns(2)
         part_card(a, "Baseline", pr.baseline, pr.baseline_price, pr.baseline_price_reason)
         part_card(b, f"Comparison — {pr.manufacturer}", pr.comparison, pr.comparison_price, pr.comparison_price_reason)
 
@@ -302,22 +348,23 @@ with tab_ev:
             if pr.rejection_reasons:
                 st.caption("Rejected on must-match: " + md(", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons)))
             spec = report.spec_table(pr)
-            st.dataframe(spec.style.map(lambda v: STATUS_COLORS.get(v, ""), subset=["Status"]),
-                         width="stretch", hide_index=True, height=min(38 * (len(spec) + 1), 900))
+            grid(spec, pin=2, max_rows_visible=18,
+                 style=lambda d: d.style.map(lambda v: STATUS_COLORS.get(v, ""), subset=["Status"]))
             if pr.alternatives:
                 st.markdown("**Similar alternatives considered**")
-                st.dataframe(pd.DataFrame([{
+                grid(pd.DataFrame([{
                     "Part": f"{c.part.manufacturer} {c.part.mpn}", "Match %": c.match.score_pct,
                     "Confidence": c.match.confidence.value,
                     "Price": None if c.price is None else f"{c.price.unit_price:.4f} @ {c.price.quantity:,}",
                     "Issues": "; ".join(f"{f.label} ({f.status.value})" for f in c.match.issues()
                                         if f.status != Status.MATCH) or "—",
-                } for c in pr.alternatives]), hide_index=True, width="stretch")
+                } for c in pr.alternatives]), pin=1)
         elif pr.rejection_reasons:
             st.caption("Rejected on must-match: " + md(", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons)))
 
 with tab_trace:
-    st.dataframe(report.trace_table(res), width="stretch", hide_index=True, height=600)
+    grid(report.trace_table(res), pin=0, height=600,
+         config={"Message": st.column_config.TextColumn(width=760)})
 
 with tab_dl:
     st.download_button("Excel workbook (all tables + evidence + trace)", report.to_excel(res),
