@@ -43,6 +43,24 @@ An agent that compares connector prices across manufacturers using **Digi-Key da
    - Missing comparisons are excluded, never counted as zero.
    - A linear trend against pin count is shown only with ≥ 4 points, and is labelled exploratory.
 
+## Advanced workspaces
+
+The app has six workspaces. **Factor analysis** is the core comparison described above. The other five build on
+the same matching rules and Digi-Key data, and never estimate a missing price.
+
+| Workspace | What it answers |
+|---|---|
+| **BOM analysis** | Upload a parts list (CSV or Excel). Each line is found on Digi-Key and given its category and pin count. The agent finds the best must-match equivalent per manufacturer, prices both at the line quantity and totals the savings. Only Medium-or-better matches count. |
+| **Cost intelligence: full connection cost** | Prices the whole connection, not just the housing: housing, one terminal per position, wire seals (sealed) and the mating half. Terminals come from Digi-Key associated products or the same product family. Board-mount, IDC and FPC parts have contacts built in. Plating and wire range are compared like-for-like. |
+| **Cost intelligence: volume curve** | The factor at 1 to 50,000 units, using the price tier a buyer actually pays at each quantity, plus the quantity where the cheaper supplier changes. |
+| **Cost intelligence: supply risk** | A 0–100 score per part from four inputs: lifecycle, stock against the quantity needed, lead time, and how many manufacturers offer an equivalent. It is shown next to every factor (for example "0.69 · High risk"). |
+| **Cost intelligence: Price DNA and fair price** | An explainable model fitted on every priced part shows what drives price (for example "Sealed +261%"), with bootstrap intervals. It also gives each part's fair price and flags parts priced beyond the model's typical error. |
+| **Supplier negotiation** | Target prices backed by evidence, the savings at the target quantity and leverage strength, plus a supplier brief ready to paste into an e-mail. |
+| **Monitoring and alerts** | Dated price records compared with the current run. Alerts cover price moves of 5% or more, stock drops, lifecycle changes and factor shifts. `.github/workflows/weekly-price-history.yml` records live prices every Monday once the repository secrets `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET` are set. |
+| **Review and certificates** | Engineers approve or reject each pair, and each decision is saved to an audit trail you can export or import. The matcher learns which characteristics decide approval and shows a learned score beside the standard one. The standard rules never change. Each pair also gets a one-page PDF replacement certificate. |
+
+Component data for the full connection cost is cached in `data/demo/connection_kits.json`. To refresh it from the API, run `python scripts/build_connection_kits.py`.
+
 ## Run it
 
 **Demo (no keys needed):** the app opens on a **recorded Digi-Key snapshot**: 1,763 real connector listings with their prices and retrieval dates, captured from the live API. Replaying it gives exactly the same results as the live run that recorded it (verified for all 72 comparisons). A **synthetic** catalog (`SYN-…` parts, invented prices) is also included to show edge cases such as ties, missing prices and rejections.

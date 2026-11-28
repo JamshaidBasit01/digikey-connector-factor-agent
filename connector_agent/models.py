@@ -80,6 +80,7 @@ class Part:
     retrieved_at: str
     data_origin: str  # "live", "snapshot" or "synthetic"
     quantity_available: Optional[int] = None
+    lead_weeks: Optional[float] = None  # manufacturer lead time listed by Digi-Key
     in_scope: bool = True  # connector body in a supported Digi-Key category
     scope_reason: str = ""
     datasheet_status: str = "Datasheet not read"

@@ -468,6 +468,10 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
         status = f"{status} (End of life)"
     in_scope, scope_reason = is_connector_body(cat_path, params)
     qty = product.get("QuantityAvailable")
+    try:
+        lead = float(str(product.get("ManufacturerLeadWeeks")).split()[0])
+    except (TypeError, ValueError, IndexError):
+        lead = None
     return Part(
         manufacturer=units.clean(mfr.get("Name") or "Unknown"),
         manufacturer_id=str(mfr.get("Id") or ""),
@@ -485,6 +489,7 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
         retrieved_at=retrieved_at,
         data_origin=data_origin,
         quantity_available=int(qty) if isinstance(qty, (int, float)) else None,
+        lead_weeks=lead,
         in_scope=in_scope,
         scope_reason=scope_reason,
     )

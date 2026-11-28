@@ -4,6 +4,7 @@ Examples:
   python cli.py --demo
   python cli.py --live --categories unsealed sealed --pins 2 3 4 5 --out reports/
   python cli.py --live --record-snapshot data/demo/live_snapshot.json.gz
+  python cli.py --live --history data/history
 """
 from __future__ import annotations
 
@@ -41,6 +42,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max-results", type=int, default=100, help="max results per search term (live)")
     ap.add_argument("--out", type=Path, help="folder for Excel / Markdown / JSON reports")
     ap.add_argument("--record-snapshot", type=Path, help="(live) save every retrieved product to this JSON")
+    ap.add_argument("--history", type=Path, help="folder to record this run for price history and alerts")
     a = ap.parse_args(argv)
 
     if a.live:
@@ -71,6 +73,10 @@ def main(argv=None) -> int:
         (a.out / "connector_factors.md").write_text(report.to_markdown(res), encoding="utf-8")
         (a.out / "connector_factors.json").write_text(report.to_json(res), encoding="utf-8")
         print(f"\nReports written to {a.out}", file=sys.stderr)
+    if a.history:
+        from connector_agent import history
+        path = history.save(res, a.history)
+        print(f"History record written to {path}", file=sys.stderr)
     if a.live and a.record_snapshot:
         n = source.export_snapshot(a.record_snapshot, pins=a.pins)
         print(f"Snapshot with {n} products saved to {a.record_snapshot}", file=sys.stderr)

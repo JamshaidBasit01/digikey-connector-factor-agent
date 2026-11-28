@@ -107,6 +107,8 @@ class RunResult:
     summaries: list[ManufacturerSummary] = field(default_factory=list)
     trace: list[TraceEvent] = field(default_factory=list)
     resolved_manufacturers: dict[str, list[str]] = field(default_factory=dict)
+    # every eligible part evaluated: (category key, pins, role, manufacturer label, part) for analytics
+    catalog: list[tuple[str, int, str, str, Part]] = field(default_factory=list)
 
 
 def _now() -> str:
@@ -289,6 +291,7 @@ class ConnectorFactorAgent:
         if base_ids:
             found = self.source.search(cat, pins, sorted(base_ids), n, lambda lv, m: self.log(lv, cell, m))
             base_parts = self._eligible(found, cat, pins, base_ids, f"{cell} · {cfg.baseline}")
+            self.result.catalog.extend((cat.key, pins, "baseline", cfg.baseline, p) for p in base_parts)
         comp_parts: dict[str, list[Part]] = {}
         comp_found: dict[str, int] = {}
         for name, ids in comp_ids.items():
@@ -298,6 +301,7 @@ class ConnectorFactorAgent:
             found = self.source.search(cat, pins, sorted(ids), n, lambda lv, m: self.log(lv, cell, m))
             comp_found[name] = len(found)
             comp_parts[name] = self._eligible(found, cat, pins, ids, f"{cell} · {name}")
+            self.result.catalog.extend((cat.key, pins, "comparison", name, p) for p in comp_parts[name])
 
         def blank(name: str, reason: str, base=None, bprice=None, bwhy="", breason=""):
             self.result.pairs.append(PairResult(cat.key, cat.label, pins, name, base, bprice, bwhy, breason,

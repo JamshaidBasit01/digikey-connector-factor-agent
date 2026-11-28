@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Callable, Optional, Protocol
 
 from .categories import CategoryDef
-from .digikey import DigiKeyClient
+from .digikey import DigiKeyAuthError, DigiKeyBudgetError, DigiKeyClient, DigiKeyError
 from .models import Part
 from .normalize import product_to_part
 
@@ -92,6 +92,24 @@ class LiveSource:
                     break
         return list(seen.values())
 
+    def lookup(self, mpn: str) -> list[Part]:
+        """Parts whose manufacturer part number matches ``mpn`` (Digi-Key product details)."""
+        mpn = (mpn or "").strip()
+        if not mpn:
+            return []
+        try:
+            data, ts = self.client.product_details(mpn)
+        except (DigiKeyAuthError, DigiKeyBudgetError):
+            raise
+        except DigiKeyError:  # unknown part number or temporary error: reported as "not found"
+            return []
+        prod = data.get("Product") or {}
+        if not prod or str(prod.get("ManufacturerProductNumber", "")).strip().lower() != mpn.lower():
+            return []
+        key = f"{(prod.get('Manufacturer') or {}).get('Id')}|{prod.get('ManufacturerProductNumber')}"
+        self.recorded[key] = {"retrieved_at": ts, "product": prod}
+        return [product_to_part(prod, currency=self.currency, retrieved_at=ts, data_origin="live")]
+
     def export_snapshot(self, path: Path, note: str = "", pins: Optional[list[int]] = None) -> int:
         """Write a compact, replayable snapshot (gzip when the path ends in .gz).
 
@@ -133,7 +151,7 @@ def _slim_category(node):
 def _slim(prod: dict) -> dict:
     """Keep only what the agent reads (specs, prices, links, status)."""
     keep = ("ManufacturerProductNumber", "Manufacturer", "Description", "ProductUrl", "DatasheetUrl",
-            "ProductStatus", "Discontinued", "EndOfLife", "QuantityAvailable")
+            "ProductStatus", "Discontinued", "EndOfLife", "QuantityAvailable", "ManufacturerLeadWeeks")
     out = {k: prod.get(k) for k in keep if k in prod}
     out["Category"] = _slim_category(prod.get("Category"))
     out["Parameters"] = [{"ParameterText": q.get("ParameterText"), "ValueText": q.get("ValueText")}
@@ -172,6 +190,17 @@ class SnapshotSource:
 
     def manufacturers(self) -> list[dict]:
         return self._mfrs
+
+    def lookup(self, mpn: str) -> list[Part]:
+        """Parts in the dataset whose manufacturer part number matches ``mpn`` (case-insensitive)."""
+        if not hasattr(self, "_by_mpn"):
+            self._by_mpn: dict[str, list[dict]] = {}
+            for rec in self._products:
+                k = str(rec["product"].get("ManufacturerProductNumber", "")).strip().lower()
+                self._by_mpn.setdefault(k, []).append(rec)
+        return [product_to_part(r["product"], currency=self.currency, retrieved_at=r.get("retrieved_at", ""),
+                                data_origin=self.origin)
+                for r in self._by_mpn.get((mpn or "").strip().lower(), [])]
 
     def search(self, category, pins, manufacturer_ids, max_results, log):
         ids = {str(i) for i in manufacturer_ids}

@@ -18,6 +18,7 @@ from connector_agent.datasheet import DatasheetReader
 from connector_agent.digikey import DigiKeyClient, DigiKeyError, budget_from_env, daily_cap_from_env
 from connector_agent.models import Confidence, Status
 from connector_agent.sources import LiveSource, SnapshotSource
+import ui_advanced as ux
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -72,6 +73,25 @@ html, body, [class*="css"], .stMarkdown, .stText { font-family: 'Inter', sans-se
   .stTabs [data-baseweb="tab"] { padding: 6px 12px; font-size: .85rem; }
   [data-testid="stMetric"] { padding: 10px 12px; }
 }
+/* ---- workspaces ---- */
+.st-key-wsnav { margin: 2px 0 12px 0; }
+.st-key-wsnav [role="radiogroup"] { flex-wrap: wrap; gap: 8px; }
+.st-key-wsnav [role="radiogroup"] > label { margin: 0 !important; padding: 7px 14px 7px 12px; border-radius: 999px;
+    border: 1px solid #1E293B; background: #0F172A; transition: all .15s ease; cursor: pointer; }
+.st-key-wsnav [role="radiogroup"] > label:hover { border-color: #3B82F6; }
+.st-key-wsnav [role="radiogroup"] > label > div:first-child { display: none; }
+.st-key-wsnav [role="radiogroup"] > label p { font-size: .87rem; color: #CBD5E1; white-space: nowrap; }
+.st-key-wsnav [role="radiogroup"] > label:has(input:checked) {
+    background: linear-gradient(135deg, rgba(37,99,235,.38), rgba(14,165,233,.22)); border-color: #3B82F6; }
+.st-key-wsnav [role="radiogroup"] > label:has(input:checked) p { color: #FFFFFF; font-weight: 600; }
+.pf-section { border: 1px solid #1E293B; border-left: 3px solid #3B82F6; border-radius: 10px; padding: 12px 16px;
+              margin: 4px 0 14px 0; background: rgba(15,23,42,.65); }
+.pf-section-title { font-weight: 700; color: #F1F5F9; font-size: 1.02rem; margin-bottom: 3px; }
+.pf-section-text { color: #94A3B8; font-size: .88rem; line-height: 1.5; }
+.st-key-conncards [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+.st-key-revcards [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { flex: 1 1 380px; min-width: min(100%, 380px); }
+[data-testid="stForm"] { border-color: #1E293B !important; border-radius: 12px; background: #0F172A; }
+[data-testid="stFileUploaderDropzone"] { background: #0F172A; border: 1px dashed #334155; border-radius: 12px; }
 """ + brand.CSS + """</style>
 """, unsafe_allow_html=True)
 
@@ -181,6 +201,7 @@ with st.sidebar:
 # ----------------------------------------------------------------------------- header
 st.markdown(brand.hero_html(["30+ characteristics · must / important / secondary", "Unknown is never a match",
                               "Authorized Digi-Key pricing · USD", "Every value sourced"]), unsafe_allow_html=True)
+workspace = ux.nav()
 
 if run:
     comparisons = [c.strip() for c in comparisons if c and c.strip()]
@@ -213,7 +234,37 @@ if run:
         st.error("The analysis could not be completed. Please adjust the inputs and run it again.")
         st.stop()
 
+def _make_client():
+    return DigiKeyClient(cid, csec, cache_dir=ROOT / "data" / "cache", call_budget=budget_from_env(),
+                         daily_cap=daily_cap_from_env() if server_keys else None)
+
+
+def _make_source():
+    if mode == "Live Digi-Key API":
+        if not (cid and csec):
+            raise DigiKeyError("Enter Digi-Key credentials in the sidebar to use live data.")
+        return LiveSource(_make_client())
+    return SnapshotSource(SNAPSHOT)
+
+
+def _friendly_error(e: Exception) -> str:
+    if isinstance(e, DigiKeyError):
+        return f"Digi-Key: {e}"
+    return "The analysis could not be completed. Please adjust the inputs and run it again."
+
+
+ctx = {"grid": grid, "md": md, "root": ROOT, "live": mode == "Live Digi-Key API", "make_client": _make_client,
+       "make_source": _make_source, "friendly_error": _friendly_error,
+       "comparisons": [c.strip() for c in comparisons if c and c.strip() and c.strip().lower() != baseline.strip().lower()],
+       "min_conf": min_conf}
+
+if workspace == ux.WS_BOM:
+    ux.render_bom(ctx)
+    st.stop()
+
 res = st.session_state.get("result")
+if res is None and workspace != ux.WS_FACTOR:
+    ux.needs_run(workspace)
 if res is None:
     st.info("Choose the baseline, manufacturers, categories and pin counts in the sidebar, then select **Run agent**.")
     with st.expander("How the agent decides", expanded=True):
@@ -227,6 +278,15 @@ if res is None:
             "5. **Price** at the Digi-Key break closest to the target (ties → lower quantity, flagged; "
             "no estimates).\n"
             "6. **Factor** = comparison ÷ baseline unit price; mean, median and range across valid pin counts.")
+    st.stop()
+
+ROUTES = {ux.WS_COST: ux.render_cost, ux.WS_NEGO: ux.render_negotiation, ux.WS_MON: ux.render_monitoring,
+          ux.WS_REVIEW: ux.render_review}
+if workspace in ROUTES:
+    try:
+        ROUTES[workspace](res, ctx)
+    except Exception as e:  # never show a raw traceback to visitors
+        st.error(_friendly_error(e))
     st.stop()
 
 # ----------------------------------------------------------------------------- results

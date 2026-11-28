@@ -1,0 +1,46 @@
+name: Weekly Digi-Key price history
+
+# Records live Digi-Key prices every Monday 06:00 UTC for history, trends and alerts in the app.
+# Needs repository secrets DIGIKEY_CLIENT_ID and DIGIKEY_CLIENT_SECRET (Settings > Secrets and variables > Actions).
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: price-history
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Record live prices
+        env:
+          DIGIKEY_CLIENT_ID: ${{ secrets.DIGIKEY_CLIENT_ID }}
+          DIGIKEY_CLIENT_SECRET: ${{ secrets.DIGIKEY_CLIENT_SECRET }}
+          MAX_API_CALLS_PER_RUN: "600"
+        run: |
+          if [ -z "$DIGIKEY_CLIENT_ID" ] || [ -z "$DIGIKEY_CLIENT_SECRET" ]; then
+            echo "Digi-Key secrets are not configured; nothing recorded."
+            exit 0
+          fi
+          python cli.py --live --history data/history --record-snapshot data/demo/live_snapshot.json.gz
+          python scripts/build_connection_kits.py
+      - name: Commit the new record
+        run: |
+          git config user.name "pinfactor-history"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/history data/demo/live_snapshot.json.gz data/demo/connection_kits.json
+          git diff --cached --quiet || git commit -m "Weekly Digi-Key price history $(date -u +%F)"
+          git push
