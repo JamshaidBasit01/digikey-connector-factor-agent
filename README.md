@@ -1,0 +1,92 @@
+# Connector Manufacturer Price Factor Agent
+
+An agent that compares connector prices across manufacturers using **Digi-Key data**. It does not stop at pin count. It matches parts on every characteristic available and prices them at the quantity break closest to your target. It then reports how much more or less each manufacturer costs than a baseline, with the evidence behind every number.
+
+> Example question: *"For sealed, unsealed, FPC, wire-to-wire, wire-to-board and board-to-board connectors at 2–5 positions, how do Molex, Hirschmann and Lear prices compare with TE Connectivity at 2,500 units?"*
+
+## What it produces
+
+| Output | Contents |
+|---|---|
+| **Manufacturer summary** | Mean factor, median, range, pin counts included and excluded, and an exploratory trend when the data supports one |
+| **Spec match & pricing** | Baseline part, comparison part, match %, confidence, differences and unknowns, selected break, both prices, factor, flags |
+| **Evidence per pair** | Field-by-field comparison with both values, status and source, all price breaks, why each part was chosen, close alternatives |
+| **Agent trace** | Every search, filter, rejection and selection decision, with timestamps |
+| **Exports** | Excel workbook (all of the above), Markdown report, full JSON |
+
+## How it decides
+
+1. **Find.** It searches each manufacturer's parts for every category and pin count, keeps only active parts with the right position count and category, and logs everything it drops along with the reason.
+2. **Match.** It compares 30+ characteristics in three tiers:
+   - **Must-match.** Any conflict rejects the pair: positions, rows, application (W2W / W2B / B2B / FPC), connector type, contact gender, mounting, orientation, termination, pitch, row spacing, FPC contact side and cable thickness, and B2B stacking height.
+   - **Important.** Matched whenever listed: sealing, IP rating, locking, keying, populated positions, wire gauge, current, voltage, temperature, UV, and others.
+   - **Secondary.** May differ with a disclosed note: materials, finish, flammability, colour, and any other parameter listed for both parts.
+3. **Score.** Weighted match % (must ×3, important ×2, secondary ×1).
+   - **Unknown is never a match.** It lowers the score and the confidence.
+   - Inferred values, such as "vertical" when no right-angle designation is listed, are labelled and scored below stated values.
+   - Confidence is **High**, **Medium** or **Low**. Rejected pairs are never used.
+4. **Select.** It takes the highest-confidence pair for each manufacturer and pin count.
+   - Ranking goes by confidence, then score, then price availability, then fewer unknowns. Price level is never a ranking input, so selection cannot bias the factor.
+   - Close alternatives are listed.
+   - The baseline anchor is the baseline part that gives the best comparable coverage across manufacturers.
+5. **Price.** It uses the listed break closest to the target quantity (default 2,500).
+   - 2,000 and 4,000 breaks → 2,000. Only 10,000 → 10,000.
+   - A tie uses the lower quantity and is flagged.
+   - Digi-Reel is ignored because of its reeling fee.
+   - If no usable price is listed, the result is **Price unavailable**. Prices are never estimated, and currencies are never mixed.
+6. **Factor.** `comparison unit price ÷ baseline unit price` for each pin count.
+   - Averages include only valid factors at or above the chosen minimum confidence.
+   - Missing comparisons are excluded, never counted as zero.
+   - A linear trend against pin count is shown only with ≥ 4 points, and is labelled exploratory.
+
+## Run it
+
+**Demo (no keys needed):** the app opens in demo mode on a **synthetic** catalog. Part numbers are invented (`SYN-…`) but the records use the Digi-Key format, so the full pipeline and its edge cases can be seen without an API account.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py          # web UI
+python cli.py --demo          # command line
+python -m pytest              # 30 rule and end-to-end tests
+```
+
+**Live Digi-Key data:**
+
+1. Create a **Production** app at [developer.digikey.com](https://developer.digikey.com) (Organization → Production Apps) and subscribe it to **Product Information V4**.
+2. Copy `.env.example` to `.env` and fill in `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET`. On Replit, add them under **Secrets** instead.
+3. Choose **Live Digi-Key API** in the sidebar, or run:
+
+```bash
+python cli.py --live --out reports/
+python cli.py --live --record-snapshot data/demo/live_snapshot.json   # save a dated snapshot for demos
+```
+
+Responses are cached for 24 hours in `data/cache/` to stay within Digi-Key rate limits. Every price keeps its retrieval timestamp. When `data/demo/live_snapshot.json` exists, the UI also offers it as a source, so others can replay real data without keys.
+
+**Replit:** import this GitHub repository into Replit and press **Run**. The `.replit` file installs the dependencies and starts Streamlit.
+
+## Project layout
+
+```
+app.py                     Streamlit UI
+cli.py                     Command-line runner
+connector_agent/
+  agent.py                 Orchestration: search → filter → anchor → match → price → factor → summary
+  matching.py              Field tiers, comparators, scoring, confidence
+  normalize.py             Digi-Key v4 record → normalized part with per-field sources
+  pricing.py               Price-break selection rules
+  stats.py                 Mean / median / range and exploratory trend
+  digikey.py               OAuth2 client with retry, rate-limit handling and caching
+  sources.py               Live API, recorded snapshot and synthetic catalog sources
+  categories.py            Category definitions and membership rules
+  report.py                Tables and Excel / Markdown / JSON exports
+scripts/make_synthetic_catalog.py   Builds the synthetic demo catalog
+tests/                     Rule tests and end-to-end agent tests
+```
+
+## Scope and limitations
+
+- **Specification sources.** Characteristics come from Digi-Key's parametric listing data. Each part's datasheet link is recorded and shown, but datasheet contents are not parsed automatically. Characteristics missing from the listing appear as **Unknown**. Automated datasheet extraction is a planned optional extension.
+- **Coverage.** Results depend on what Digi-Key stocks. Some manufacturers, such as automotive suppliers, are thinly listed or absent. The agent then reports *"Manufacturer not found on Digi-Key"* or *"No comparable part"* instead of forcing a match.
+- **Overlapping categories.** Sealed and unsealed describe construction, while wire-to-board and the other categories describe application, so a part can appear in two of them. Each category is still analysed separately.
+- **Demo data.** The synthetic catalog is for demonstrating behaviour only. Use live data or a recorded snapshot for pricing decisions.

@@ -1,0 +1,257 @@
+"""Streamlit UI for the Digi-Key connector manufacturer price-factor agent."""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import pandas as pd
+import streamlit as st
+from dotenv import load_dotenv
+
+from connector_agent import report
+from connector_agent.agent import ConnectorFactorAgent, RunConfig
+from connector_agent.categories import CATEGORIES
+from connector_agent.digikey import DigiKeyClient, DigiKeyError
+from connector_agent.models import Confidence, Status
+from connector_agent.sources import LiveSource, SnapshotSource
+
+ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT / ".env")
+SYNTHETIC = ROOT / "data" / "demo" / "synthetic_catalog.json"
+SNAPSHOT = ROOT / "data" / "demo" / "live_snapshot.json"
+
+st.set_page_config(page_title="Connector Price Factor Agent", page_icon="🔌", layout="wide")
+
+STATUS_COLORS = {
+    "Match": "background-color: rgba(34,139,34,0.15)",
+    "Match (inferred)": "background-color: rgba(34,139,34,0.07)",
+    "Partial": "background-color: rgba(255,165,0,0.18)",
+    "Conflict": "background-color: rgba(220,20,60,0.18)",
+    "Unknown": "background-color: rgba(128,128,128,0.18)",
+}
+CONF_BADGE = {"High": "🟢 High", "Medium": "🟡 Medium", "Low": "🔴 Low", "Rejected": "⛔ Rejected"}
+
+
+def env_creds() -> tuple[str, str]:
+    return os.environ.get("DIGIKEY_CLIENT_ID", "").strip(), os.environ.get("DIGIKEY_CLIENT_SECRET", "").strip()
+
+
+# ----------------------------------------------------------------------------- sidebar
+with st.sidebar:
+    st.header("Inputs")
+    modes = ["Demo — synthetic catalog"]
+    if SNAPSHOT.exists():
+        modes.insert(0, "Recorded Digi-Key snapshot")
+    modes.append("Live Digi-Key API")
+    mode = st.radio("Price source", modes, help="Live mode calls the Digi-Key Product Information API v4.")
+
+    cid, csec = env_creds()
+    if mode == "Live Digi-Key API":
+        if cid and csec:
+            st.success("Digi-Key credentials loaded from environment")
+        else:
+            st.info("No server credentials found. Enter your own Digi-Key Production app keys "
+                    "(used for this session only, never stored).")
+            cid = st.text_input("Client ID", type="password")
+            csec = st.text_input("Client Secret", type="password")
+
+    baseline = st.text_input("Baseline manufacturer", "TE Connectivity")
+    default_cmp = ["Molex", "Hirschmann", "Lear"]
+    comparisons = st.multiselect("Manufacturers to compare", default_cmp + ["Amphenol", "JST", "Samtec", "Hirose",
+                                                                             "Würth Elektronik", "Phoenix Contact"],
+                                 default=default_cmp, accept_new_options=True)
+    cats = st.multiselect("Connector categories", list(CATEGORIES), default=list(CATEGORIES),
+                          format_func=lambda k: CATEGORIES[k].label)
+    pins = st.multiselect("Pin / position counts", list(range(1, 41)), default=[2, 3, 4, 5])
+    qty = st.number_input("Price selection target (units)", min_value=1, value=2500, step=100)
+    min_conf = st.selectbox("Minimum confidence included in averages", ["Medium", "High", "Low"], index=0)
+    max_results = 100
+    if mode == "Live Digi-Key API":
+        max_results = st.slider("Max results per search term", 50, 300, 100, step=50,
+                                help="Each 50 results is one API call per search term.")
+    run = st.button("Run agent", type="primary", width="stretch")
+
+# ----------------------------------------------------------------------------- header
+st.title("🔌 Connector Manufacturer Price Factor Agent")
+st.caption("Matches connectors across manufacturers on the maximum available specification set, selects the "
+           "Digi-Key price break closest to the target quantity, and computes price factors per pin count.")
+
+if run:
+    if not cats or not pins or not comparisons or not baseline.strip():
+        st.error("Choose a baseline, at least one comparison manufacturer, one category and one pin count.")
+        st.stop()
+    try:
+        if mode == "Live Digi-Key API":
+            client = DigiKeyClient(cid, csec, cache_dir=ROOT / "data" / "cache")
+            source = LiveSource(client)
+        elif mode.startswith("Recorded"):
+            source = SnapshotSource(SNAPSHOT)
+        else:
+            source = SnapshotSource(SYNTHETIC)
+        cfg = RunConfig(baseline=baseline.strip(), comparisons=[c.strip() for c in comparisons if c.strip()],
+                        categories=cats, pins=sorted(pins), target_qty=int(qty),
+                        min_confidence=Confidence(min_conf), max_results_per_search=max_results)
+        bar = st.progress(0.0, text="Starting…")
+        agent = ConnectorFactorAgent(source, progress=lambda f, m: bar.progress(min(f, 1.0), text=m))
+        with st.spinner("Agent running…"):
+            st.session_state["result"] = agent.run(cfg)
+        bar.empty()
+    except DigiKeyError as e:
+        st.error(f"Digi-Key: {e}")
+        st.stop()
+
+res = st.session_state.get("result")
+if res is None:
+    st.info("Set the inputs in the sidebar and press **Run agent**. Demo mode works without any API keys.")
+    with st.expander("How the agent decides", expanded=True):
+        st.markdown(
+            "1. **Find** each manufacturer's parts per category and pin count (active parts only).\n"
+            "2. **Match** on up to 30+ characteristics. *Must-match* fields (positions, rows, application, "
+            "connector type, gender, mounting, orientation, termination, pitch, row spacing, FPC contact side "
+            "and thickness, B2B stacking height) reject a pair on any conflict.\n"
+            "3. **Score**: weighted match % (must ×3, important ×2, secondary ×1). Unknown is never a match.\n"
+            "4. **Select** the highest-confidence pair; list close alternatives.\n"
+            "5. **Price** at the Digi-Key break closest to the target (ties → lower quantity, flagged; "
+            "no estimates).\n"
+            "6. **Factor** = comparison ÷ baseline unit price; mean, median and range across valid pin counts.")
+    st.stop()
+
+# ----------------------------------------------------------------------------- results
+if res.origin == "synthetic":
+    st.warning("**SYNTHETIC demo data** — invented part numbers (SYN-…) and prices in Digi-Key record format. "
+               "It demonstrates agent behaviour; use Live mode or a recorded snapshot for real pricing.")
+elif res.origin == "snapshot":
+    st.info(f"Recorded Digi-Key snapshot — {res.source_description}. Prices are as of the retrieval dates shown.")
+
+valid = sum(p.included for p in res.pairs)
+low = sum(1 for p in res.pairs if p.match and p.match.confidence == Confidence.LOW)
+no_part = sum(1 for p in res.pairs if p.comparison is None)
+no_price = sum(1 for p in res.pairs if p.comparison is not None and p.factor is None)
+c1, c2, c3, c4, c5 = st.columns(5)
+c1.metric("Comparisons", len(res.pairs))
+c2.metric("Valid factors (in averages)", valid)
+c3.metric("No comparable part", no_part)
+c4.metric("Price unavailable / currency", no_price)
+c5.metric("Low-confidence matches", low)
+st.caption(f"Source: {res.source_description} · Currency {res.currency} · Target {res.config.target_qty:,} units · "
+           f"Run {res.started_at} UTC")
+
+tab_sum, tab_pairs, tab_ev, tab_trace, tab_dl = st.tabs(
+    ["Manufacturer summary", "Spec match & pricing", "Evidence per pair", "Agent trace", "Downloads"])
+
+with tab_sum:
+    st.dataframe(report.summary_table(res), width="stretch", hide_index=True)
+    st.markdown("##### Exploratory pin-count trends")
+    any_trend = False
+    for s in res.summaries:
+        if s.summary.n == 0:
+            continue
+        any_trend = True
+        with st.expander(f"{s.category_label} · {s.manufacturer}: mean {s.summary.mean:.3f}, "
+                         f"median {s.summary.median:.3f} ({s.summary.n} pin counts)"):
+            st.write(s.trend_note)
+            if s.trend and s.trend.r_squared is not None:
+                st.code(s.trend.formula() + f"    (R² = {s.trend.r_squared:.2f}, exploratory)")
+            pts = pd.DataFrame({"Pins": list(s.factors_by_pin), "Factor": list(s.factors_by_pin.values())})
+            st.dataframe(pts, hide_index=True)
+            if s.excluded:
+                st.caption("Excluded: " + "; ".join(f"{p} pins — {r}" for p, r in s.excluded.items()))
+    if not any_trend:
+        st.caption("No valid factors to analyse.")
+
+with tab_pairs:
+    df = report.pairs_table(res)
+    link_cols = {c: st.column_config.LinkColumn(c, display_text="open") for c in df.columns
+                 if "link" in c or "datasheet" in c}
+    st.dataframe(df, width="stretch", hide_index=True, column_config={
+        **link_cols,
+        "Match %": st.column_config.NumberColumn(format="%.1f%%"),
+        "Factor": st.column_config.NumberColumn(format="%.3f"),
+    })
+    st.caption("Factor = comparison unit price ÷ baseline unit price at each part's break closest to the target. "
+               "Rows with 'In average = No' are excluded from the summary for the stated reason.")
+
+with tab_ev:
+    options = list(range(len(res.pairs)))
+    def label(i):
+        p = res.pairs[i]
+        tail = f"{p.comparison.mpn} · {p.match.score_pct:.0f}% {p.match.confidence.value}" if p.match else "no match"
+        return f"{p.category_label} · {p.pins} pins · {p.manufacturer} — {tail}"
+    idx = st.selectbox("Comparison", options, format_func=label)
+    pr = res.pairs[idx]
+
+    def part_card(col, title, part, price, price_reason):
+        with col:
+            st.markdown(f"**{title}**")
+            if part is None:
+                st.write("—")
+                return
+            st.markdown(f"**{part.manufacturer} {part.mpn}**  \nDigi-Key PN: `{price.digikey_pn if price else part.digikey_pn}`"
+                        f"  \n{part.description}  \nStatus: {part.status} · retrieved {part.retrieved_at}")
+            links = []
+            if part.product_url:
+                links.append(f"[Digi-Key listing]({part.product_url})")
+            if part.datasheet_url:
+                links.append(f"[Datasheet]({part.datasheet_url})")
+            st.markdown(" · ".join(links) if links else "_No links (synthetic part)_")
+            if price:
+                st.markdown(f"**{price.unit_price:.4f} {price.currency}** at **{price.quantity:,}** units "
+                            f"({price.package})")
+                for n in price.notes:
+                    st.caption("• " + n)
+                with st.expander("All listed price breaks"):
+                    st.dataframe(report.price_breaks_table(price), hide_index=True, width="stretch")
+            else:
+                st.error(price_reason or "Price unavailable")
+
+    a, b = st.columns(2)
+    part_card(a, "Baseline", pr.baseline, pr.baseline_price, pr.baseline_price_reason)
+    part_card(b, f"Comparison — {pr.manufacturer}", pr.comparison, pr.comparison_price, pr.comparison_price_reason)
+
+    if pr.factor is not None:
+        st.success(f"Factor **{pr.factor:.3f}** — {pr.manufacturer} is "
+                   f"{abs(pr.factor - 1) * 100:.1f}% {'more' if pr.factor > 1 else 'less'} expensive"
+                   + ("" if pr.included else f" · ⚠ {pr.reason}"))
+    elif pr.reason:
+        st.warning(pr.reason)
+    for f in pr.flags:
+        st.caption("⚑ " + f)
+
+    if pr.baseline_reason:
+        st.markdown(f"**Why this baseline part:** {pr.baseline_reason}")
+    if pr.match:
+        st.markdown(f"**Match:** {pr.match.score_pct:.1f}% · {CONF_BADGE[pr.match.confidence.value]} — "
+                    f"{pr.match.confidence_reason}")
+        st.markdown(f"**Why this comparison part:** {pr.selection_reason}")
+        st.caption(f"Candidates: {pr.candidates_found} found · {pr.candidates_eligible} eligible · "
+                   f"{pr.candidates_accepted} passed must-match")
+        if pr.rejection_reasons:
+            st.caption("Rejected on must-match: " + ", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons))
+        spec = report.spec_table(pr)
+        st.dataframe(spec.style.map(lambda v: STATUS_COLORS.get(v, ""), subset=["Status"]),
+                     width="stretch", hide_index=True, height=min(38 * (len(spec) + 1), 900))
+        if pr.alternatives:
+            st.markdown("**Similar alternatives considered**")
+            st.dataframe(pd.DataFrame([{
+                "Part": f"{c.part.manufacturer} {c.part.mpn}", "Match %": c.match.score_pct,
+                "Confidence": c.match.confidence.value,
+                "Price": None if c.price is None else f"{c.price.unit_price:.4f} @ {c.price.quantity:,}",
+                "Issues": "; ".join(f"{f.label} ({f.status.value})" for f in c.match.issues()
+                                    if f.status != Status.MATCH) or "—",
+            } for c in pr.alternatives]), hide_index=True, width="stretch")
+    elif pr.rejection_reasons:
+        st.caption("Rejected on must-match: " + ", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons))
+
+with tab_trace:
+    st.dataframe(report.trace_table(res), width="stretch", hide_index=True, height=600)
+
+with tab_dl:
+    st.download_button("Excel workbook (all tables + evidence + trace)", report.to_excel(res),
+                       "connector_factors.xlsx",
+                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    st.download_button("Markdown report", report.to_markdown(res), "connector_factors.md", "text/markdown")
+    st.download_button("Full JSON (machine-readable)", report.to_json(res), "connector_factors.json",
+                       "application/json")
