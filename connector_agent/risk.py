@@ -71,7 +71,7 @@ def assess(part: Optional[Part], need_qty: int, sources: Optional[int] = None) -
     if sources is not None:
         if sources <= 1:
             score += 15
-            drivers.append("Single source: no must-match equivalent from another manufacturer (+15)")
+            drivers.append("Single source: no equivalent from another manufacturer (+15)")
         elif sources == 2:
             score += 5
             drivers.append("Two sources only (+5)")

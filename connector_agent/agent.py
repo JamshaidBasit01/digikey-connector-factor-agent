@@ -310,7 +310,7 @@ class ConnectorFactorAgent:
 
         if not base_parts:
             why = ("Baseline manufacturer not found on Digi-Key" if not base_ids
-                   else f"No eligible {cfg.baseline} part for this category and pin count")
+                   else f"No {cfg.baseline} part on Digi-Key for this category and pin count")
             self.log("warn", cell, why)
             for name in comp_ids:
                 blank(name, why)
@@ -362,12 +362,12 @@ class ConnectorFactorAgent:
                             candidates_accepted=len(accepted), rejection_reasons=rejected.most_common(5))
             self.result.pairs.append(pr)
             if not comps:
-                pr.reason = f"No eligible {name} part on Digi-Key for this category and pin count"
+                pr.reason = f"No {name} part on Digi-Key for this category and pin count"
                 self.log("warn", cell, f"{name}: {pr.reason}")
                 continue
             if not accepted:
-                top = ", ".join(f"{k} ({v})" for k, v in rejected.most_common(3))
-                pr.reason = f"No comparable part: all {len(comps)} eligible candidate(s) conflict on must-match fields — {top}"
+                top = ", ".join(k.lower() for k, _ in rejected.most_common(3))
+                pr.reason = f"No comparable part: available {name} parts differ in key specifications ({top})"
                 self.log("warn", cell, f"{name}: {pr.reason}")
                 continue
 
@@ -385,7 +385,7 @@ class ConnectorFactorAgent:
                     self.log("info", cell, f"{name}: datasheet evidence added ({'; '.join(notes)}); "
                                            f"re-scored {pr.match.score_pct:.0f}% {pr.match.confidence.value}")
                     if pr.match.rejected:
-                        pr.reason = "Rejected after datasheet review: " + "; ".join(pr.match.rejection_reasons)
+                        pr.reason = "Not comparable after datasheet review: " + "; ".join(pr.match.rejection_reasons)
                         self.log("warn", cell, f"{name}: {pr.reason}")
                         continue
             pr.selection_reason = self._explain_selection(best, accepted, similar)
@@ -411,7 +411,7 @@ class ConnectorFactorAgent:
             flags.append("LOW-CONFIDENCE match")
         must_unknown = [f.label for f in m.fields if f.tier == Tier.MUST and f.status == Status.UNKNOWN]
         if must_unknown:
-            flags.append("Unknown must-match: " + ", ".join(must_unknown))
+            flags.append("Key specification not listed: " + ", ".join(must_unknown))
         for part, who in ((pr.baseline, "Baseline"), (pr.comparison, "Comparison")):
             if any(s in part.status.lower() for s in FLAG_STATUSES):
                 flags.append(f"{who} status: {part.status}")

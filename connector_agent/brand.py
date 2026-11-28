@@ -111,6 +111,6 @@ def hero_html(pills: list[str]) -> str:
     return (f'<div class="hero"><div class="pf-brand">{logo_svg(56, "hero")}<div><div class="pf-name">Pin<span>Factor</span>'
             f'</div><div class="pf-tag">{TAGLINE}</div></div><div class="pf-badge">Digi-Key API v4</div></div>'
             f'<div class="pf-title">{FULL_NAME}</div>'
-            "<p>Matches connectors across manufacturers on the maximum available specification set, prices each part at "
-            "the Digi-Key break closest to the target quantity, and computes manufacturer price factors per pin count.</p>"
+            "<p>Specification-matched connector price benchmarking across manufacturers, with sourcing, supply-risk "
+            "and negotiation insight from authorized Digi-Key data.</p>"
             f"{pills_html}</div>")

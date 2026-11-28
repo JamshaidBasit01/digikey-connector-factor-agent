@@ -258,7 +258,6 @@ def to_excel(res: RunResult) -> bytes:
         ("Spec match & pricing", pairs_table(res), "Specification match and pricing by pin count"),
         ("Field-by-field evidence", specs_long_table(res), "Characteristic-level comparison with sources"),
         ("Price breaks", all_price_breaks_table(res), "All listed Digi-Key price breaks (selected break marked)"),
-        ("Agent trace", trace_table(res), "Decision log"),
         ("Run info", pd.DataFrame([
             {"Item": "Data source", "Value": nice_time(res.source_description)},
             {"Item": "Baseline manufacturer", "Value": res.config.baseline},
@@ -266,8 +265,7 @@ def to_excel(res: RunResult) -> bytes:
             {"Item": "Currency", "Value": res.currency},
             {"Item": "Target quantity", "Value": res.config.target_qty},
             {"Item": "Minimum confidence in averages", "Value": res.config.min_confidence.value},
-            {"Item": "Factor definition", "Value": "Comparison unit price ÷ baseline unit price at each part's "
-                                                  "listed break closest to the target quantity"},
+            {"Item": "Factor definition", "Value": "Comparison unit price ÷ baseline unit price"},
             {"Item": "Run started (UTC)", "Value": nice_time(res.started_at, False)},
             {"Item": "Run finished (UTC)", "Value": nice_time(res.finished_at, False)},
         ]), "Run parameters and definitions"),
@@ -297,8 +295,22 @@ def _jsonable(o):
     return o
 
 
+INTERNAL_RUN_KEYS = ("trace", "catalog", "resolved_manufacturers")
+INTERNAL_PAIR_KEYS = ("baseline_reason", "selection_reason", "rejection_reasons", "candidates_found",
+                      "candidates_eligible", "candidates_accepted")
+
+
 def to_json(res: RunResult) -> str:
-    return json.dumps(_jsonable(res), indent=2, default=str)
+    """Results for systems integration; the agent's internal decision log is not exported."""
+    data = _jsonable(res)
+    for k in INTERNAL_RUN_KEYS:
+        data.pop(k, None)
+    for p in data.get("pairs", []):
+        for k in INTERNAL_PAIR_KEYS:
+            p.pop(k, None)
+        if isinstance(p.get("match"), dict):
+            p["match"].pop("confidence_reason", None)
+    return json.dumps(data, indent=2, default=str)
 
 
 def to_markdown(res: RunResult) -> str:

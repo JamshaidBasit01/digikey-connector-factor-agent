@@ -75,7 +75,7 @@ def email_text(res, df: pd.DataFrame) -> str:
     q = res.config.target_qty
     s = summary(res, df)
     lines = [f"Price review: {res.config.baseline} connectors at {q:,} units ({res.currency})", "",
-             f"We benchmarked {s['lines']} {res.config.baseline} part(s) against must-match equivalents listed on "
+             f"We benchmarked {s['lines']} {res.config.baseline} part(s) against specification-matched equivalents listed on "
              f"Digi-Key. {s['opportunities']} part(s) have a lower-priced equivalent; matching those prices would "
              f"reduce spend by {s['savings']:,.2f} {res.currency} per {q:,} connectors of each part.", ""]
     for d in df[df["Reduction %"] > 0].to_dict("records"):

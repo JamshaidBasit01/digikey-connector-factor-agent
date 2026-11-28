@@ -7,7 +7,7 @@ from typing import Any, Optional
 
 
 class Tier(str, Enum):
-    MUST = "Must-match"
+    MUST = "Critical"
     IMPORTANT = "Important"
     SECONDARY = "Secondary"
 

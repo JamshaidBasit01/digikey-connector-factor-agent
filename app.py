@@ -200,8 +200,8 @@ with st.sidebar:
     run = st.button("Run agent", type="primary", width="stretch")
 
 # ----------------------------------------------------------------------------- header
-st.markdown(brand.hero_html(["30+ characteristics · must / important / secondary", "Unknown is never a match",
-                              "Authorized Digi-Key pricing · USD", "Every value sourced"]), unsafe_allow_html=True)
+st.markdown(brand.hero_html(["Authorized Digi-Key pricing · USD", "Specification-matched equivalents",
+                              "Evidence-backed results", "Enterprise reporting"]), unsafe_allow_html=True)
 workspace = ux.nav()
 
 if run:
@@ -268,17 +268,12 @@ if res is None and workspace != ux.WS_FACTOR:
     ux.needs_run(workspace)
 if res is None:
     st.info("Choose the baseline, manufacturers, categories and pin counts in the sidebar, then select **Run agent**.")
-    with st.expander("How the agent decides", expanded=True):
-        st.markdown(
-            "1. **Find** each manufacturer's parts per category and pin count (active parts only).\n"
-            "2. **Match** on up to 30+ characteristics. *Must-match* fields (positions, rows, application, "
-            "connector type, gender, mounting, orientation, termination, pitch, row spacing, FPC contact side "
-            "and thickness, B2B stacking height) reject a pair on any conflict.\n"
-            "3. **Score**: weighted match % (must ×3, important ×2, secondary ×1). Unknown is never a match.\n"
-            "4. **Select** the highest-confidence pair; list close alternatives.\n"
-            "5. **Price** at the Digi-Key break closest to the target (ties → lower quantity, flagged; "
-            "no estimates).\n"
-            "6. **Factor** = comparison ÷ baseline unit price; mean, median and range across valid pin counts.")
+    for col, (t, d) in zip(st.columns(3), [
+            ("Benchmark", "Manufacturer price factors per category and pin count."),
+            ("Source", "BOM cross-reference, full connection cost and supply risk."),
+            ("Act", "Negotiation packs, monitoring alerts and approval certificates.")]):
+        col.markdown(f'<div class="pf-section"><div class="pf-section-title">{t}</div>'
+                     f'<div class="pf-section-text">{d}</div></div>', unsafe_allow_html=True)
     st.stop()
 
 ROUTES = {ux.WS_COST: ux.render_cost, ux.WS_NEGO: ux.render_negotiation, ux.WS_MON: ux.render_monitoring,
@@ -310,8 +305,8 @@ st.caption(md(f"Baseline {res.config.baseline} vs {', '.join(res.config.comparis
               f"Source: {report.nice_time(res.source_description)} · Currency {res.currency} · "
               f"Target {res.config.target_qty:,} units · Run {report.nice_time(res.started_at)}"))
 
-tab_sum, tab_pairs, tab_ev, tab_trace, tab_dl = st.tabs(
-    ["Manufacturer summary", "Spec match & pricing", "Evidence per pair", "Agent trace", "Downloads"])
+tab_sum, tab_pairs, tab_ev, tab_dl = st.tabs(
+    ["Manufacturer summary", "Spec match & pricing", "Evidence per pair", "Downloads"])
 
 with tab_sum:
     grid(report.summary_table(res), pin=1)
@@ -343,7 +338,7 @@ with tab_pairs:
         "Factor": st.column_config.NumberColumn(format="%.3f"),
         "Differences or unknowns": st.column_config.TextColumn(width=420),
     })
-    st.caption("Factor = comparison unit price ÷ baseline unit price at each part's break closest to the target. "
+    st.caption("Factor = comparison unit price ÷ baseline unit price. "
                "Rows with 'In average = No' are excluded from the summary for the stated reason.")
 
 with tab_ev:
@@ -397,21 +392,13 @@ with tab_ev:
         for f in pr.flags:
             st.caption("⚑ " + md(f))
 
-        if pr.baseline_reason:
-            st.markdown(f"**Why this baseline part:** {md(pr.baseline_reason)}")
         if pr.match:
-            st.markdown(f"**Match:** {pr.match.score_pct:.1f}% · {CONF_BADGE[pr.match.confidence.value]} — "
-                        f"{md(pr.match.confidence_reason)}")
-            st.markdown(f"**Why this comparison part:** {md(pr.selection_reason)}")
-            st.caption(f"Candidates: {pr.candidates_found} found · {pr.candidates_eligible} eligible · "
-                       f"{pr.candidates_accepted} passed must-match")
-            if pr.rejection_reasons:
-                st.caption("Rejected on must-match: " + md(", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons)))
+            st.markdown(f"**Match:** {pr.match.score_pct:.1f}% · {CONF_BADGE[pr.match.confidence.value]}")
             spec = report.spec_table(pr)
             grid(spec, pin=2, max_rows_visible=18,
                  style=lambda d: d.style.map(lambda v: STATUS_COLORS.get(v, ""), subset=["Status"]))
             if pr.alternatives:
-                st.markdown("**Similar alternatives considered**")
+                st.markdown("**Similar alternatives**")
                 grid(pd.DataFrame([{
                     "Part": f"{c.part.manufacturer} {c.part.mpn}", "Match %": c.match.score_pct,
                     "Confidence": c.match.confidence.value,
@@ -419,15 +406,9 @@ with tab_ev:
                     "Issues": "; ".join(f"{f.label} ({f.status.value})" for f in c.match.issues()
                                         if f.status != Status.MATCH) or "—",
                 } for c in pr.alternatives]), pin=1)
-        elif pr.rejection_reasons:
-            st.caption("Rejected on must-match: " + md(", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons)))
-
-with tab_trace:
-    grid(report.trace_table(res), pin=0, height=600,
-         config={"Message": st.column_config.TextColumn(width=760)})
 
 with tab_dl:
-    st.download_button("Excel workbook (all tables + evidence + trace)", report.to_excel(res),
+    st.download_button("Excel workbook (all tables and evidence)", report.to_excel(res),
                        "connector_factors.xlsx",
                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     st.download_button("Markdown report", report.to_markdown(res), "connector_factors.md", "text/markdown")

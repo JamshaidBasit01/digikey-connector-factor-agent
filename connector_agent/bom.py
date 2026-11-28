@@ -160,8 +160,8 @@ def analyse(source, lines: list[BomLine], comparisons: list[str], min_conf: Conf
             elig = agent._eligible(found, cat, int(pins), ids, f"BOM {bl.mpn} · {name}")
             acc, rej = agent._candidates(part, elig, cat.key)
             if not acc:
-                row.options.append({"manufacturer": name, "status": "No must-match equivalent" if elig
-                                    else "No eligible part found"})
+                row.options.append({"manufacturer": name, "status": "No equivalent with matching key specifications"
+                                    if elig else "No part found for this category and pin count"})
                 continue
             c = acc[0]
             low = CONFIDENCE_RANK[c.match.confidence] < CONFIDENCE_RANK[min_conf]
