@@ -21,15 +21,44 @@ from connector_agent.sources import LiveSource, SnapshotSource
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 SYNTHETIC = ROOT / "data" / "demo" / "synthetic_catalog.json"
-SNAPSHOT = ROOT / "data" / "demo" / "live_snapshot.json"
+SNAPSHOT = ROOT / "data" / "demo" / "live_snapshot.json.gz"
 
 st.set_page_config(page_title="Connector Price Factor Agent", page_icon="🔌", layout="wide")
 
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+html, body, [class*="css"], .stMarkdown, .stText { font-family: 'Inter', sans-serif; }
+.stApp { background: radial-gradient(1200px 600px at 10% -10%, #13203d 0%, #0A0F1C 55%) fixed; }
+[data-testid="stSidebar"] { background: #0D1424; border-right: 1px solid #1E293B; }
+[data-testid="stSidebar"] h2 { font-size: 0.8rem; letter-spacing: .12em; text-transform: uppercase; color: #94A3B8; }
+.block-container { padding-top: 1.6rem; max-width: 1500px; }
+.hero { padding: 22px 26px; border: 1px solid #1E293B; border-radius: 14px; margin-bottom: 18px;
+        background: linear-gradient(135deg, rgba(59,130,246,.16), rgba(14,165,233,.05) 60%, rgba(17,24,39,.4)); }
+.hero h1 { font-size: 1.7rem; font-weight: 700; margin: 0 0 4px 0; color: #F1F5F9; }
+.hero p { color: #94A3B8; margin: 0; font-size: .95rem; }
+.hero .pill { display: inline-block; margin: 10px 8px 0 0; padding: 3px 10px; border-radius: 999px; font-size: .75rem;
+              background: rgba(59,130,246,.14); border: 1px solid rgba(59,130,246,.35); color: #BFDBFE; }
+[data-testid="stMetric"] { background: #111827; border: 1px solid #1E293B; border-radius: 12px; padding: 14px 16px; }
+[data-testid="stMetricLabel"] p { color: #94A3B8 !important; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+[data-testid="stMetricValue"] { color: #F8FAFC; font-weight: 700; }
+.stTabs [data-baseweb="tab-list"] { gap: 6px; border-bottom: 1px solid #1E293B; }
+.stTabs [data-baseweb="tab"] { background: #111827; border: 1px solid #1E293B; border-bottom: none;
+                               border-radius: 10px 10px 0 0; padding: 8px 16px; color: #CBD5E1; }
+.stTabs [aria-selected="true"] { background: #1E293B; color: #FFFFFF; border-color: #3B82F6; }
+[data-testid="stDataFrame"] { border: 1px solid #1E293B; border-radius: 10px; }
+.stButton > button[kind="primary"] { background: linear-gradient(135deg, #2563EB, #0EA5E9); border: 0; font-weight: 600;
+                                     border-radius: 10px; padding: .6rem 1rem; }
+.stDownloadButton > button { border-radius: 10px; border: 1px solid #334155; }
+[data-testid="stExpander"] { border: 1px solid #1E293B; border-radius: 10px; background: #0F172A; }
+</style>
+""", unsafe_allow_html=True)
+
 STATUS_COLORS = {
-    "Match": "background-color: rgba(34,139,34,0.15)",
+    "Match": "background-color: rgba(34,197,94,0.18)",
     "Match (inferred)": "background-color: rgba(34,139,34,0.07)",
-    "Partial": "background-color: rgba(255,165,0,0.18)",
-    "Conflict": "background-color: rgba(220,20,60,0.18)",
+    "Partial": "background-color: rgba(245,158,11,0.22)",
+    "Conflict": "background-color: rgba(239,68,68,0.24)",
     "Unknown": "background-color: rgba(128,128,128,0.18)",
 }
 CONF_BADGE = {"High": "🟢 High", "Medium": "🟡 Medium", "Low": "🔴 Low", "Rejected": "⛔ Rejected"}
@@ -89,9 +118,17 @@ with st.sidebar:
     run = st.button("Run agent", type="primary", width="stretch")
 
 # ----------------------------------------------------------------------------- header
-st.title("🔌 Connector Manufacturer Price Factor Agent")
-st.caption("Matches connectors across manufacturers on the maximum available specification set, selects the "
-           "Digi-Key price break closest to the target quantity, and computes price factors per pin count.")
+st.markdown("""
+<div class="hero">
+  <h1>🔌 Connector Manufacturer Price Factor Agent</h1>
+  <p>Matches connectors across manufacturers on the maximum available specification set, prices each part at the
+  Digi-Key break closest to the target quantity, and computes manufacturer price factors per pin count.</p>
+  <span class="pill">30+ characteristics · must / important / secondary</span>
+  <span class="pill">Unknown is never a match</span>
+  <span class="pill">Authorized Digi-Key pricing · USD</span>
+  <span class="pill">Every value sourced</span>
+</div>
+""", unsafe_allow_html=True)
 
 if run:
     comparisons = [c.strip() for c in comparisons if c and c.strip()]
@@ -143,7 +180,9 @@ if res.origin == "synthetic":
     st.warning("**SYNTHETIC demo data** — invented part numbers (SYN-…) and prices in Digi-Key record format. "
                "It demonstrates agent behaviour; use Live mode or a recorded snapshot for real pricing.")
 elif res.origin == "snapshot":
-    st.info(f"Recorded Digi-Key snapshot — {res.source_description}. Prices are as of the retrieval dates shown.")
+    when = res.source_description.split("(")[-1].split(",")[0]
+    st.info(f"**Real Digi-Key data**, replayed from a recording made {when[:16].replace('T', ' ')} UTC. Prices are as of the retrieval "
+            "dates shown; choose *Live Digi-Key API* for current prices.")
 
 valid = sum(p.included for p in res.pairs)
 low = sum(1 for p in res.pairs if p.match and p.match.confidence == Confidence.LOW)

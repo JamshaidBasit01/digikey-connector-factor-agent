@@ -9,7 +9,7 @@ import re
 from typing import Any, Optional
 
 from . import units
-from .categories import APP_B2B, APP_FPC, APP_W2B, APP_W2W
+from .categories import APP_B2B, APP_FPC, APP_SEP, APP_W2B, APP_W2W, application_set  # noqa: F401
 from .models import Part, PriceBreak, SpecValue
 
 # Canonical field -> Digi-Key parameter names (case-insensitive) that carry it.
@@ -47,7 +47,8 @@ ALIASES: dict[str, list[str]] = {
 }
 
 # Parameters that are mapped above or carry no fit/function meaning.
-NON_COMPARABLE = {"packaging", "part status", "series", "base product number", "mfr", "manufacturer"}
+NON_COMPARABLE = {"packaging", "part status", "series", "base product number", "mfr", "manufacturer",
+                  "for use with/related products", "accessory type", "other names"}
 
 
 def _https(url: Optional[str]) -> Optional[str]:
@@ -144,7 +145,11 @@ def _gender(raw: str) -> Optional[str]:
     t = raw.lower()
     if "hermaphrodit" in t or "genderless" in t:
         return "Hermaphroditic"
-    if "female" in t or "socket" in t:
+    if "non-gendered" in t or "non gendered" in t:
+        return "Non-Gendered (housing)"
+    if re.search(r"(?<!fe)male", t) and "female" in t:
+        return "Male or Female"
+    if "female" in t or "socket" in t or "fork" in t:
         return "Female"
     if "male" in t or "pin" in t or "blade" in t or "tab" in t:
         return "Male"
@@ -171,8 +176,10 @@ def _connector_type(raw: str) -> str:
 
 def _contact_side(raw: str) -> Optional[str]:
     t = raw.lower()
-    if "dual" in t or "both" in t:
-        return "Dual"
+    if "dual" in t or "both" in t or ("top" in t and "bottom" in t):
+        return "Dual (top and bottom)"
+    if "1 sided" in t or "1-sided" in t or "single" in t:
+        return "Single-sided (vertical)"
     if "bottom" in t:
         return "Bottom"
     if "top" in t:
@@ -180,15 +187,40 @@ def _contact_side(raw: str) -> Optional[str]:
     return None
 
 
+def _style_apps(style: str) -> set[str]:
+    """Digi-Key 'Style' -> set of applications.
+
+    'Board to Cable/Wire' -> {W2B}; 'Cable/Wire to Cable/Wire' -> {W2W};
+    'Board to Board or Cable' -> {B2B, W2B}; 'Cable/Wire to Cable/Wire or Board' -> {W2W, W2B}.
+    """
+    s = style.lower().replace("cable/wire", "cable").replace("wire/cable", "cable").replace("wire", "cable")
+    s = s.replace("-", " ")
+    apps: set[str] = set()
+    m = re.match(r"\s*(board|cable)\s+to\s+(.+)", s)
+    if not m:
+        return apps
+    left = m.group(1)
+    for right in re.split(r"\s+or\s+|,", m.group(2)):
+        right = right.strip()
+        if not right:
+            continue
+        right = "board" if "board" in right else "cable" if "cable" in right else right
+        pair = {left, right}
+        if pair == {"board"}:
+            apps.add(APP_B2B)
+        elif pair == {"cable"}:
+            apps.add(APP_W2W)
+        elif pair == {"board", "cable"}:
+            apps.add(APP_W2B)
+    return apps
+
+
 def _application(style: Optional[str], category_text: str) -> tuple[Optional[str], bool]:
-    s = (style or "").lower()
-    if s:
-        if "board to board" in s or "board-to-board" in s:
-            return APP_B2B, False
-        if "cable to cable" in s or "wire to wire" in s or "cable-to-cable" in s:
-            return APP_W2W, False
-        if "board to cable" in s or "cable to board" in s or "wire to board" in s or "board to wire" in s:
-            return APP_W2B, False
+    """Return ('Board-to-Board / Wire-to-Board', inferred?) or (None, False)."""
+    if style:
+        apps = _style_apps(style)
+        if apps:
+            return APP_SEP.join(sorted(apps)), False
     c = category_text.lower()
     if "ffc" in c or "fpc" in c or "flat flex" in c:
         return APP_FPC, False
@@ -197,6 +229,38 @@ def _application(style: Optional[str], category_text: str) -> tuple[Optional[str
     if "wire to board" in c or "board in" in c:
         return APP_W2B, True
     return None, False
+
+
+def _thickness(raw: str):
+    """'0.30mm' -> 0.3 ; '0.13mm ~ 0.38mm' -> (0.13, 0.38)."""
+    t = units.clean(raw)
+    nums = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*mm", t)]
+    if len(nums) >= 2 and ("~" in t or " to " in t):
+        return (min(nums[:2]), max(nums[:2]))
+    return units.parse_length_mm(t)
+
+
+# Digi-Key leaf categories that hold connector bodies; everything else (contacts, accessories,
+# jumpers/cables, D-Sub, circular, terminal blocks, ...) is out of scope for this analysis.
+_BODY_LEAF = re.compile(
+    r"connector housings|connectors - housings|headers|arrays, edge type, mezzanine|free hanging, panel mount|"
+    r"board in, direct wire to board|ffc, fpc \(flat flexible\) connector", re.I)
+_NOT_BODY = re.compile(
+    r"accessor|contacts|jumper|cable|tool|backshell|adapter|d-sub|circular|terminal block|usb|memory|"
+    r"lighting|switch|kit", re.I)
+
+
+def is_connector_body(category_path: list[str], params: dict[str, tuple[str, str]]) -> tuple[bool, str]:
+    leaf = category_path[-1] if category_path else ""
+    if "accessory type" in params:
+        return False, f"accessory ({params['accessory type'][1]})"
+    if not leaf:
+        return False, "category not listed"
+    if _NOT_BODY.search(leaf) and "ffc, fpc (flat flexible) connector" not in leaf.lower():
+        return False, f"out-of-scope category ({leaf})"
+    if not _BODY_LEAF.search(" / ".join(category_path)):
+        return False, f"out-of-scope category ({leaf})"
+    return True, ""
 
 
 _LOCK_WORDS = [
@@ -240,11 +304,16 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
 
     # Counts and geometry
     b.simple("positions", units.parse_int)
-    b.simple("positions_loaded", units.parse_int)
+    hit = b.lookup("positions_loaded")
+    if hit:
+        if hit[1].strip().lower() == "all" and b.specs.get("positions"):
+            b.put("positions_loaded", hit[1], b.specs["positions"].value, hit[0], note="'All' = every position")
+        else:
+            b.put("positions_loaded", hit[1], units.parse_int(hit[1]), hit[0])
     b.simple("rows", units.parse_int)
     b.simple("pitch", units.parse_length_mm)
     b.simple("row_spacing", units.parse_length_mm)
-    b.simple("cable_thickness", units.parse_length_mm)
+    b.simple("cable_thickness", _thickness)
     b.simple("stacking_height", units.parse_length_mm)
     b.simple("height_above_board", units.parse_length_mm)
 
@@ -291,10 +360,18 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
         b.put("application", style_hit[1], app_from_style, style_hit[0])
     else:
         app, app_inferred = _application(None, cat_text)
+        leaf = (cat_path[-1] if cat_path else "").lower()
         if app:
             b.put("application", cat_text, app, None, inferred=app_inferred,
                   note="Derived from Digi-Key category")
             b.specs["application"].source = f"Digi-Key category: {cat_text}"
+        elif "housing" in leaf and b.specs.get("mounting") and b.specs["mounting"].value == "Free Hanging (In-Line)":
+            # Digi-Key lists no style for cable-side housings: they serve wire-to-wire systems or the
+            # cable side of wire-to-board systems. Recorded as both, flagged as inferred.
+            b.put("application", "Free-hanging housing, no style listed",
+                  APP_SEP.join(sorted({APP_W2W, APP_W2B})), None, inferred=True,
+                  note="Cable-side housing: no style listed; used in wire-to-wire or wire-to-board systems")
+            b.specs["application"].source = "Inferred from free-hanging housing category and mounting"
 
     # Locking, keying, sealing, UV
     hit = b.lookup("fastening")
@@ -308,13 +385,13 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
         b.put("secondary_lock", feat[1], "TPA/CPA", feat[0])
 
     ing = b.lookup("ingress")
-    ip_codes = units.parse_ip_codes(ing[1]) if ing else []
-    if ing and ip_codes:
-        best = max(ip_codes, key=units.ip_rank)
-        b.put("ip_rating", ing[1], best, ing[0])
+    ip_src = ing if (ing and units.parse_ip_codes(ing[1])) else (feat if feat and units.parse_ip_codes(feat[1]) else None)
+    if ip_src:  # Digi-Key lists IP codes under "Ingress Protection" or inside "Features"
+        best = max(units.parse_ip_codes(ip_src[1]), key=units.ip_rank)
+        b.put("ip_rating", ip_src[1], best, ip_src[0])
         water = units.ip_water_level(best)
         if water is not None:
-            b.put("sealed", ing[1], water >= 4, ing[0])
+            b.put("sealed", ip_src[1], water >= 4, ip_src[0])
     if "sealed" not in b.specs:
         if feat and re.search(r"\bseal|waterproof|weatherproof|watertight", feat_text) and "unseal" not in feat_text:
             b.put("sealed", feat[1], True, feat[0])
@@ -353,6 +430,8 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
     breaks: list[PriceBreak] = []
     variations = product.get("ProductVariations") or []
     for v in variations:
+        if v.get("MarketPlace") is True:  # third-party marketplace seller: not an authorized Digi-Key price
+            continue
         pkg = ((v.get("PackageType") or {}).get("Name")) or "Unknown packaging"
         dk = v.get("DigiKeyProductNumber") or ""
         for pb in v.get("StandardPricing") or []:
@@ -365,6 +444,11 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
 
     mfr = product.get("Manufacturer") or {}
     status = ((product.get("ProductStatus") or {}).get("Status")) or "Unknown"
+    if product.get("Discontinued") is True and "discontinued" not in status.lower():
+        status = f"{status} (Discontinued at Digi-Key)"
+    if product.get("EndOfLife") is True and "obsolete" not in status.lower():
+        status = f"{status} (End of life)"
+    in_scope, scope_reason = is_connector_body(cat_path, params)
     qty = product.get("QuantityAvailable")
     return Part(
         manufacturer=units.clean(mfr.get("Name") or "Unknown"),
@@ -383,6 +467,8 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
         retrieved_at=retrieved_at,
         data_origin=data_origin,
         quantity_available=int(qty) if isinstance(qty, (int, float)) else None,
+        in_scope=in_scope,
+        scope_reason=scope_reason,
     )
 
 

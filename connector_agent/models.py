@@ -80,6 +80,8 @@ class Part:
     retrieved_at: str
     data_origin: str  # "live", "snapshot" or "synthetic"
     quantity_available: Optional[int] = None
+    in_scope: bool = True  # connector body in a supported Digi-Key category
+    scope_reason: str = ""
 
     def spec(self, key: str) -> Optional[SpecValue]:
         return self.specs.get(key)

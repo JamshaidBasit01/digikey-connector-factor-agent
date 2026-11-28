@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Callable, Optional
 
 from . import units
-from .categories import APP_B2B, APP_FPC
+from .categories import APP_B2B, APP_FPC, application_set
 from .models import (
     TIER_WEIGHT,
     Confidence,
@@ -49,6 +49,28 @@ def range_cover(unit: str) -> Comparator:
         return Status.PARTIAL, f"comparison covers only part of the baseline range ({blo:g} to {bhi:g} {unit})"
 
     return cmp
+
+
+def app_cmp(a, b):
+    """Applications are sets ('Board-to-Board / Wire-to-Board'). Identical -> match; a shared
+    application -> match with the difference disclosed; nothing shared -> conflict."""
+    sa, sb = application_set(a), application_set(b)
+    if sa == sb:
+        return Status.MATCH, ""
+    if sa & sb:
+        return Status.MATCH, f"both serve {', '.join(sorted(sa & sb))}; listings differ ({a} vs {b})"
+    return Status.CONFLICT, ""
+
+
+def thickness_cmp(a, b):
+    """Cable thickness as a value or a (min, max) range in mm."""
+    ra = a if isinstance(a, tuple) else (a, a)
+    rb = b if isinstance(b, tuple) else (b, b)
+    if abs(ra[0] - rb[0]) <= 0.01 and abs(ra[1] - rb[1]) <= 0.01:
+        return Status.MATCH, ""
+    if rb[0] <= ra[0] + 0.01 and rb[1] >= ra[1] - 0.01:
+        return Status.MATCH, "comparison accepts the baseline's cable thickness (wider range)"
+    return Status.CONFLICT, ""
 
 
 def awg_cover(a, b):
@@ -122,7 +144,7 @@ FIELDS: list[FieldDef] = [
     # Must-match: physical fit and connection method
     FieldDef("positions", "Number of positions", Tier.MUST, eq_num(0)),
     FieldDef("rows", "Number of rows", Tier.MUST, eq_num(0)),
-    FieldDef("application", "Connector application", Tier.MUST, eq),
+    FieldDef("application", "Connector application", Tier.MUST, app_cmp),
     FieldDef("connector_type", "Connector type", Tier.MUST, eq),
     FieldDef("contact_gender", "Contact gender", Tier.MUST, eq),
     FieldDef("mounting", "Mounting style", Tier.MUST, eq),
@@ -131,7 +153,7 @@ FIELDS: list[FieldDef] = [
     FieldDef("pitch", "Pitch", Tier.MUST, eq_num(0.02)),
     FieldDef("row_spacing", "Row spacing", Tier.MUST, eq_num(0.02), _multi_row),
     FieldDef("contact_side", "Contact side (FPC/FFC)", Tier.MUST, eq, _only(APP_FPC)),
-    FieldDef("cable_thickness", "Cable thickness (FPC/FFC)", Tier.MUST, eq_num(0.01), _only(APP_FPC)),
+    FieldDef("cable_thickness", "Cable thickness (FPC/FFC)", Tier.MUST, thickness_cmp, _only(APP_FPC)),
     FieldDef("stacking_height", "Mated stacking height", Tier.MUST, eq_num(0.05), _only(APP_B2B)),
     # Important: match whenever available
     FieldDef("sealed", "Sealed construction", Tier.IMPORTANT, eq),
@@ -287,4 +309,8 @@ def compare_parts(a: Part, b: Part, category: str) -> MatchResult:
         if score < 65:
             reasons.append(f"score {score:.0f}% < 65%")
         conf, why = Confidence.LOW, "; ".join(reasons) or "Insufficient confirmed data"
+    # Sealed vs unsealed construction is a different product class: keep the pair visible but
+    # never let it reach the averages.
+    if any(f.key == "sealed" and f.status == Status.CONFLICT for f in scored) and conf != Confidence.LOW:
+        conf, why = Confidence.LOW, "Sealed vs unsealed construction differs (capped at Low)"
     return MatchResult(fields, score, conf, False, [], counts, why)

@@ -41,13 +41,13 @@ An agent that compares connector prices across manufacturers using **Digi-Key da
 
 ## Run it
 
-**Demo (no keys needed):** the app opens in demo mode on a **synthetic** catalog. Part numbers are invented (`SYN-…`) but the records use the Digi-Key format, so the full pipeline and its edge cases can be seen without an API account.
+**Demo (no keys needed):** the app opens on a **recorded Digi-Key snapshot**: 1,763 real connector listings with their prices and retrieval dates, captured from the live API. Replaying it gives exactly the same results as the live run that recorded it (verified for all 72 comparisons). A **synthetic** catalog (`SYN-…` parts, invented prices) is also included to show edge cases such as ties, missing prices and rejections.
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py          # web UI
 python cli.py --demo          # command line
-python -m pytest              # 48 rule, end-to-end and security tests
+python -m pytest              # 77 rule, end-to-end, security and live-data regression tests
 ```
 
 **Live Digi-Key data:**
@@ -96,9 +96,28 @@ scripts/make_synthetic_catalog.py   Builds the synthetic demo catalog
 tests/                     Rule tests and end-to-end agent tests
 ```
 
+## Calibration against live Digi-Key data
+
+The matching rules were tuned on a live run of all six categories, pins 2–5, TE Connectivity against Molex, Hirschmann and Lear. That run surfaced several differences from Digi-Key's documented format, all now handled and covered by tests:
+
+- `Style` values such as "Cable/Wire to Cable/Wire" and "Board to Board or Cable", which can mean more than one application.
+- Contact types "Non-Gendered", "Male or Female" and "Forked".
+- IP ratings listed under *Features* rather than under *Ingress Protection*.
+- FPC cable-thickness ranges.
+- "Positions Loaded: All".
+- Marketplace (non-authorized) price variations, which are excluded.
+- Accessories, D-Sub, circular connectors and FFC jumpers returned by keyword search, which are filtered out.
+- Brand entries such as "AirBorn, a Molex company", which are not counted as Molex.
+
+Further rules that came out of the run:
+
+- **Cable-side housings.** Digi-Key lists no style for these. They are recorded as *wire-to-wire / wire-to-board (inferred)*, and the inference is shown and scored below stated values.
+- **Sealing.** A sealed-vs-unsealed pair is capped at Low confidence, so it never reaches the averages.
+- **Distant price breaks.** A selected break more than 2× away from the target quantity is flagged.
+
 ## Scope and limitations
 
 - **Specification sources.** Characteristics come from Digi-Key's parametric listing data. Each part's datasheet link is recorded and shown, but datasheet contents are not parsed automatically. Characteristics missing from the listing appear as **Unknown**. Automated datasheet extraction is a planned optional extension.
-- **Coverage.** Results depend on what Digi-Key stocks. Some manufacturers, such as automotive suppliers, are thinly listed or absent. The agent then reports *"Manufacturer not found on Digi-Key"* or *"No comparable part"* instead of forcing a match.
+- **Coverage.** Results depend on what Digi-Key stocks. In the live run, Lear was not listed on Digi-Key, and Hirschmann was listed only for circular and sensor products, with no rectangular or FPC connectors. The agent then reports *"Manufacturer not found on Digi-Key"* or *"No comparable part"* instead of forcing a match.
 - **Overlapping categories.** Sealed and unsealed describe construction, while wire-to-board and the other categories describe application, so a part can appear in two of them. Each category is still analysed separately.
 - **Demo data.** The synthetic catalog is for demonstrating behaviour only. Use live data or a recorded snapshot for pricing decisions.

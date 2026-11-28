@@ -3,7 +3,7 @@
 Examples:
   python cli.py --demo
   python cli.py --live --categories unsealed sealed --pins 2 3 4 5 --out reports/
-  python cli.py --live --record-snapshot data/demo/live_snapshot.json
+  python cli.py --live --record-snapshot data/demo/live_snapshot.json.gz
 """
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def main(argv=None) -> int:
         (a.out / "connector_factors.json").write_text(report.to_json(res), encoding="utf-8")
         print(f"\nReports written to {a.out}", file=sys.stderr)
     if a.live and a.record_snapshot:
-        n = source.export_snapshot(a.record_snapshot)
+        n = source.export_snapshot(a.record_snapshot, pins=a.pins)
         print(f"Snapshot with {n} products saved to {a.record_snapshot}", file=sys.stderr)
     if a.live:
         print(f"Digi-Key API calls: {client.calls_made}, cache hits: {client.cache_hits}, "

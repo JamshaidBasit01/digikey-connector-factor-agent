@@ -4,6 +4,7 @@ Docs: https://developer.digikey.com/products/product-information-v4
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
@@ -157,7 +158,7 @@ class DigiKeyClient:
         if not self.cache_dir:
             return None
         key = json.dumps([method, path, body, self.site, self.currency, self.language], sort_keys=True)
-        return self.cache_dir / (hashlib.sha256(key.encode()).hexdigest()[:24] + ".json")
+        return self.cache_dir / (hashlib.sha256(key.encode()).hexdigest()[:24] + ".json.gz")
 
     def _cache_get(self, p: Optional[Path]):
         if not p or not p.exists():
@@ -165,8 +166,8 @@ class DigiKeyClient:
         if time.time() - p.stat().st_mtime > self.cache_ttl:
             return None
         try:
-            return json.loads(p.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            return json.loads(gzip.decompress(p.read_bytes()).decode("utf-8"))
+        except (OSError, EOFError, ValueError):
             return None
 
     # ------------------------------------------------------------------ request
@@ -205,9 +206,12 @@ class DigiKeyClient:
                     continue
                 ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 if cp:  # atomic write: concurrent sessions never read a half-written file
-                    tmp = cp.with_suffix(f".{os.getpid()}.tmp")
-                    tmp.write_text(json.dumps({"retrieved_at": ts, "response": data}), encoding="utf-8")
-                    os.replace(tmp, cp)
+                    try:
+                        tmp = cp.with_name(cp.name + f".{os.getpid()}.{threading.get_ident()}.tmp")
+                        tmp.write_bytes(gzip.compress(json.dumps({"retrieved_at": ts, "response": data}).encode()))
+                        os.replace(tmp, cp)
+                    except OSError:
+                        pass  # a full disk must not fail the run; the response is still used
                 return data, ts
             if r.status_code == 401 and not refreshed:
                 self._token, refreshed = None, True

@@ -117,13 +117,23 @@ def _has_price(p: Optional[PriceSelection]) -> int:
     return 1 if p is not None else 0
 
 
-def _cand_key(c: Candidate):
+def _break_distance(p: Optional[PriceSelection], target: int) -> float:
+    """Relative distance of the selected break from the target (0 = exact); inf when unpriced."""
+    return abs(p.quantity - target) / target if p else float("inf")
+
+
+FAR_BREAK_RATIO = 2.0  # flag a selected break more than 2x away from the target quantity
+
+
+def _cand_key(c: Candidate, target: int = 2500):
     """Ascending sort key: best candidate first. Price level is never used, so selection
-    cannot bias the factor toward cheaper or dearer parts."""
+    cannot bias the factor toward cheaper or dearer parts; only how close the listed
+    break is to the target quantity breaks ties."""
     return (
         -CONFIDENCE_RANK[c.match.confidence],
         -c.match.score_pct,
         -_has_price(c.price),
+        round(_break_distance(c.price, target), 3),
         c.match.counts["unknown"],
         -c.part.completeness,
         c.part.mpn,  # deterministic final tie-break
@@ -161,6 +171,8 @@ class ConnectorFactorAgent:
             pos = p.value("positions")
             if p.manufacturer_id not in ids:
                 reasons["different manufacturer"] += 1
+            elif not p.in_scope:
+                reasons["not a connector body" if "accessory" in p.scope_reason else "out-of-scope category"] += 1
             elif any(s in st for s in EXCLUDE_STATUSES):
                 reasons[f"status {p.status}"] += 1
             elif pos is None:
@@ -192,7 +204,7 @@ class ConnectorFactorAgent:
                 continue
             price, why = select_price(c.price_breaks, self.result.config.target_qty, c.currency)
             accepted.append(Candidate(c, mr, price, why))
-        accepted.sort(key=_cand_key)
+        accepted.sort(key=lambda c: _cand_key(c, self.result.config.target_qty))
         return accepted, rejected
 
     # ------------------------------------------------------------------ main
@@ -302,27 +314,32 @@ class ConnectorFactorAgent:
         priced = {id(b): select_price(b.price_breaks, cfg.target_qty, b.currency) for b in base_parts}
         pool = sorted(base_parts, key=lambda b: (-_has_price(priced[id(b)][0]), -b.completeness, b.mpn))
         pool = pool[: cfg.max_anchor_candidates]
-        best_anchor, best_key, best_sets, coverage = None, None, None, 0
+        best_anchor, best_key, best_sets, coverage, best_n = None, None, None, 0, 0
         for b in pool:
             sets = {name: self._candidates(b, comps, cat.key) for name, comps in comp_parts.items()}
             tops = [acc[0] for acc, _ in sets.values() if acc]
             n_priced = sum(1 for t in tops if t.price is not None)
+            n_comparable = sum(len(acc) for acc, _ in sets.values())
             key = (  # ascending: smaller is better
                 -_has_price(priced[id(b)][0]),
                 -n_priced,
                 -sum(CONFIDENCE_RANK[t.match.confidence] for t in tops),
+                # A baseline part with more comparable alternatives is more representative of the
+                # market and less sensitive to one unusual match, so it ranks before raw score.
+                -n_comparable,
                 -round(sum(t.match.score_pct for t in tops), 1),
                 -b.completeness,
                 b.mpn,
             )
             if best_key is None or key < best_key:
-                best_anchor, best_key, best_sets, coverage = b, key, sets, n_priced
+                best_anchor, best_key, best_sets, coverage, best_n = b, key, sets, n_priced, n_comparable
         base = best_anchor
         bprice, bwhy = priced[id(base)]
         breason = (
             f"Selected from {len(base_parts)} eligible {cfg.baseline} part(s) ({len(pool)} evaluated): "
-            f"gives priced comparable matches for {coverage} of {len(comp_parts)} manufacturer(s), "
-            f"highest combined confidence/score; {'has' if bprice else 'no'} usable price"
+            f"gives priced comparable matches for {coverage} of {len(comp_parts)} manufacturer(s) "
+            f"with the highest combined confidence and the most comparable alternatives ({best_n}); "
+            f"{'has' if bprice else 'no'} usable price"
         )
         self.log("info", cell, f"Baseline anchor {base.mpn} — {breason}")
 
@@ -401,6 +418,11 @@ class ConnectorFactorAgent:
             flags.append("Comparison price-break tie (lower qty used)")
         if bp.quantity != cp.quantity:
             flags.append(f"Different selected breaks ({bp.quantity:,} vs {cp.quantity:,})")
+        for who, sel in (("Baseline", bp), ("Comparison", cp)):
+            ratio = max(sel.quantity, cfg.target_qty) / max(1, min(sel.quantity, cfg.target_qty))
+            if ratio > FAR_BREAK_RATIO:
+                flags.append(f"{who} break far from target ({sel.quantity:,} vs {cfg.target_qty:,}): "
+                             "only listed break(s) used, price may not reflect target volume")
         pr.factor = cp.unit_price / bp.unit_price
         if CONFIDENCE_RANK[m.confidence] >= CONFIDENCE_RANK[cfg.min_confidence]:
             pr.included = True

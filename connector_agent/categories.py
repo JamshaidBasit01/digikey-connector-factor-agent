@@ -10,6 +10,12 @@ APP_W2W = "Wire-to-Wire"
 APP_W2B = "Wire-to-Board"
 APP_B2B = "Board-to-Board"
 APP_FPC = "FPC/FFC"
+APP_SEP = " / "
+
+
+def application_set(value) -> set[str]:
+    """'Board-to-Board / Wire-to-Board' -> {'Board-to-Board', 'Wire-to-Board'}."""
+    return set(str(value).split(APP_SEP)) if value else set()
 
 
 @dataclass(frozen=True)
@@ -23,7 +29,7 @@ class CategoryDef:
 
 def _harness_connector(part: Part) -> tuple[bool, str]:
     """Sealed/unsealed analyses cover rectangular wire/board connectors only."""
-    if part.value("application") == APP_FPC:
+    if APP_FPC in application_set(part.value("application")):
         return False, "FPC/FFC connectors are analysed in their own category"
     if part.value("application") is None and not any("rectangular" in c.lower() for c in part.category_path):
         return False, "not a rectangular wire/board connector (" + " / ".join(part.category_path[-1:]) + ")"
@@ -55,7 +61,7 @@ def _app(target: str):
         s = part.spec("application")
         if s is None:
             return None, "connector application (wire-to-board, etc.) not listed"
-        return (s.value == target), f"application = {s.display()}"
+        return (target in application_set(s.value)), f"application = {s.display()}"
 
     return check
 
@@ -88,7 +94,7 @@ CATEGORIES: dict[str, CategoryDef] = {
             "wire_to_wire",
             "Wire-to-wire",
             "Free-hanging cable-to-cable connectors.",
-            ("{n} position wire to wire connector", "{n} position cable to cable connector housing"),
+            ("{n} position wire to wire plug housing", "{n} position wire to wire receptacle housing"),
             _app(APP_W2W),
         ),
         CategoryDef(
