@@ -12,7 +12,7 @@ An agent that compares connector prices across manufacturers using **Digi-Key da
 | **Spec match & pricing** | Baseline part, comparison part, match %, confidence, differences and unknowns, selected break, both prices, factor, flags |
 | **Evidence per pair** | Field-by-field comparison with both values, status and source, all price breaks, why each part was chosen, close alternatives |
 | **Agent trace** | Every search, filter, rejection and selection decision, with timestamps |
-| **Exports** | Excel workbook (all of the above), Markdown report, full JSON |
+| **Exports** | Excel workbook (all of the above plus every listed price break), Markdown report, full JSON |
 
 ## How it decides
 
@@ -47,7 +47,7 @@ An agent that compares connector prices across manufacturers using **Digi-Key da
 pip install -r requirements.txt
 streamlit run app.py          # web UI
 python cli.py --demo          # command line
-python -m pytest              # 30 rule and end-to-end tests
+python -m pytest              # 48 rule, end-to-end and security tests
 ```
 
 **Live Digi-Key data:**
@@ -64,6 +64,18 @@ python cli.py --live --record-snapshot data/demo/live_snapshot.json   # save a d
 Responses are cached for 24 hours in `data/cache/` to stay within Digi-Key rate limits. Every price keeps its retrieval timestamp. When `data/demo/live_snapshot.json` exists, the UI also offers it as a source, so others can replay real data without keys.
 
 **Replit:** import this GitHub repository into Replit and press **Run**. The `.replit` file installs the dependencies and starts Streamlit.
+
+## Security and robustness
+
+- **Secrets.** Keys come only from `.env` or Replit Secrets and are never logged. The client `repr` hides them, and error messages never echo server responses to the token request.
+- **Quota protection.** Each run is capped at `MAX_API_CALLS_PER_RUN` calls (default 300). When the server's own keys are used, all visitors together are capped at `MAX_API_CALLS_PER_DAY` calls per UTC day (default 800). A run that hits a cap keeps its results so far and marks the rest as *Not run*.
+- **Failure isolation.** Network errors, 5xx and 429 responses are retried with backoff. A category and pin-count combination that still fails is marked *Data retrieval failed*, and the run continues. Authentication failures stop the run with a clear message.
+- **Output safety.**
+  - Excel exports cannot contain formulas, which prevents formula injection.
+  - Links are limited to `http(s)`.
+  - Listing text is Markdown-escaped in the UI and in reports.
+  - Visitors see generic error messages instead of tracebacks.
+- **Input hygiene.** Duplicate comparison names are dropped. A manufacturer that resolves to the baseline's Digi-Key entries is never compared with itself.
 
 ## Project layout
 

@@ -1,5 +1,11 @@
 [server]
 headless = true
+maxUploadSize = 1
+
+[client]
+# Visitors see generic messages; tracebacks go to the server console only.
+showErrorDetails = "type"
+toolbarMode = "viewer"
 
 [browser]
 gatherUsageStats = false

@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from connector_agent import report
 from connector_agent.agent import ConnectorFactorAgent, RunConfig
 from connector_agent.categories import CATEGORIES
-from connector_agent.digikey import DigiKeyClient, DigiKeyError
+from connector_agent.digikey import DigiKeyClient, DigiKeyError, budget_from_env, daily_cap_from_env
 from connector_agent.models import Confidence, Status
 from connector_agent.sources import LiveSource, SnapshotSource
 
@@ -35,6 +35,14 @@ STATUS_COLORS = {
 CONF_BADGE = {"High": "🟢 High", "Medium": "🟡 Medium", "Low": "🔴 Low", "Rejected": "⛔ Rejected"}
 
 
+def md(text) -> str:
+    """Escape Markdown in text that comes from external listings (prevents link/image injection)."""
+    s = "" if text is None else str(text)
+    for ch in "\\`*_{}[]()#+-.!|<>~":  # backslash first
+        s = s.replace(ch, "\\" + ch)
+    return s
+
+
 def env_creds() -> tuple[str, str]:
     return os.environ.get("DIGIKEY_CLIENT_ID", "").strip(), os.environ.get("DIGIKEY_CLIENT_SECRET", "").strip()
 
@@ -49,6 +57,7 @@ with st.sidebar:
     mode = st.radio("Price source", modes, help="Live mode calls the Digi-Key Product Information API v4.")
 
     cid, csec = env_creds()
+    server_keys = bool(cid and csec)
     if mode == "Live Digi-Key API":
         if cid and csec:
             st.success("Digi-Key credentials loaded from environment")
@@ -66,12 +75,17 @@ with st.sidebar:
     cats = st.multiselect("Connector categories", list(CATEGORIES), default=list(CATEGORIES),
                           format_func=lambda k: CATEGORIES[k].label)
     pins = st.multiselect("Pin / position counts", list(range(1, 41)), default=[2, 3, 4, 5])
-    qty = st.number_input("Price selection target (units)", min_value=1, value=2500, step=100)
+    qty = st.number_input("Price selection target (units)", min_value=1, max_value=1_000_000, value=2500, step=100)
     min_conf = st.selectbox("Minimum confidence included in averages", ["Medium", "High", "Low"], index=0)
     max_results = 100
     if mode == "Live Digi-Key API":
         max_results = st.slider("Max results per search term", 50, 300, 100, step=50,
                                 help="Each 50 results is one API call per search term.")
+        budget = budget_from_env()
+        terms = sum(len(CATEGORIES[c].search_terms) for c in cats) if cats else 0
+        est = terms * len(pins) * (1 + len(comparisons)) * -(-max_results // 50) + 1
+        st.caption(f"Up to ~{est:,} Digi-Key calls (cached results are free). Per-run budget: {budget:,} calls."
+                   + (" ⚠ This run may stop early at the budget; results so far are kept." if est > budget else ""))
     run = st.button("Run agent", type="primary", width="stretch")
 
 # ----------------------------------------------------------------------------- header
@@ -80,12 +94,14 @@ st.caption("Matches connectors across manufacturers on the maximum available spe
            "Digi-Key price break closest to the target quantity, and computes price factors per pin count.")
 
 if run:
+    comparisons = [c.strip() for c in comparisons if c and c.strip()]
     if not cats or not pins or not comparisons or not baseline.strip():
         st.error("Choose a baseline, at least one comparison manufacturer, one category and one pin count.")
         st.stop()
     try:
         if mode == "Live Digi-Key API":
-            client = DigiKeyClient(cid, csec, cache_dir=ROOT / "data" / "cache")
+            client = DigiKeyClient(cid, csec, cache_dir=ROOT / "data" / "cache", call_budget=budget_from_env(),
+                                   daily_cap=daily_cap_from_env() if server_keys else None)
             source = LiveSource(client)
         elif mode.startswith("Recorded"):
             source = SnapshotSource(SNAPSHOT)
@@ -101,6 +117,9 @@ if run:
         bar.empty()
     except DigiKeyError as e:
         st.error(f"Digi-Key: {e}")
+        st.stop()
+    except Exception as e:  # never show a raw traceback to visitors
+        st.error(f"The run could not be completed ({type(e).__name__}). Please adjust the inputs and try again.")
         st.stop()
 
 res = st.session_state.get("result")
@@ -136,8 +155,8 @@ c2.metric("Valid factors (in averages)", valid)
 c3.metric("No comparable part", no_part)
 c4.metric("Price unavailable / currency", no_price)
 c5.metric("Low-confidence matches", low)
-st.caption(f"Source: {res.source_description} · Currency {res.currency} · Target {res.config.target_qty:,} units · "
-           f"Run {res.started_at} UTC")
+st.caption(md(f"Baseline {res.config.baseline} vs {', '.join(res.config.comparisons)} · Source: {res.source_description} · "
+              f"Currency {res.currency} · Target {res.config.target_qty:,} units · Run {res.started_at} UTC"))
 
 tab_sum, tab_pairs, tab_ev, tab_trace, tab_dl = st.tabs(
     ["Manufacturer summary", "Spec match & pricing", "Evidence per pair", "Agent trace", "Downloads"])
@@ -152,13 +171,13 @@ with tab_sum:
         any_trend = True
         with st.expander(f"{s.category_label} · {s.manufacturer}: mean {s.summary.mean:.3f}, "
                          f"median {s.summary.median:.3f} ({s.summary.n} pin counts)"):
-            st.write(s.trend_note)
+            st.caption(md(s.trend_note))
             if s.trend and s.trend.r_squared is not None:
                 st.code(s.trend.formula() + f"    (R² = {s.trend.r_squared:.2f}, exploratory)")
             pts = pd.DataFrame({"Pins": list(s.factors_by_pin), "Factor": list(s.factors_by_pin.values())})
             st.dataframe(pts, hide_index=True)
             if s.excluded:
-                st.caption("Excluded: " + "; ".join(f"{p} pins — {r}" for p, r in s.excluded.items()))
+                st.caption("Excluded: " + md("; ".join(f"{p} pins — {r}" for p, r in s.excluded.items())))
     if not any_trend:
         st.caption("No valid factors to analyse.")
 
@@ -175,75 +194,79 @@ with tab_pairs:
                "Rows with 'In average = No' are excluded from the summary for the stated reason.")
 
 with tab_ev:
-    options = list(range(len(res.pairs)))
-    def label(i):
-        p = res.pairs[i]
-        tail = f"{p.comparison.mpn} · {p.match.score_pct:.0f}% {p.match.confidence.value}" if p.match else "no match"
-        return f"{p.category_label} · {p.pins} pins · {p.manufacturer} — {tail}"
-    idx = st.selectbox("Comparison", options, format_func=label)
-    pr = res.pairs[idx]
+    if not res.pairs:
+        st.info("No comparisons were produced for these inputs.")
+    else:
+        def label(i):
+            p = res.pairs[i]
+            tail = f"{p.comparison.mpn} · {p.match.score_pct:.0f}% {p.match.confidence.value}" if p.match else "no match"
+            return f"#{i + 1} · {p.category_label} · {p.pins} pins · {p.manufacturer} — {tail}"
+        labels = [label(i) for i in range(len(res.pairs))]
+        idx = labels.index(st.selectbox("Comparison", labels))
+        pr = res.pairs[idx]
 
-    def part_card(col, title, part, price, price_reason):
-        with col:
-            st.markdown(f"**{title}**")
-            if part is None:
-                st.write("—")
-                return
-            st.markdown(f"**{part.manufacturer} {part.mpn}**  \nDigi-Key PN: `{price.digikey_pn if price else part.digikey_pn}`"
-                        f"  \n{part.description}  \nStatus: {part.status} · retrieved {part.retrieved_at}")
-            links = []
-            if part.product_url:
-                links.append(f"[Digi-Key listing]({part.product_url})")
-            if part.datasheet_url:
-                links.append(f"[Datasheet]({part.datasheet_url})")
-            st.markdown(" · ".join(links) if links else "_No links (synthetic part)_")
-            if price:
-                st.markdown(f"**{price.unit_price:.4f} {price.currency}** at **{price.quantity:,}** units "
-                            f"({price.package})")
-                for n in price.notes:
-                    st.caption("• " + n)
-                with st.expander("All listed price breaks"):
-                    st.dataframe(report.price_breaks_table(price), hide_index=True, width="stretch")
-            else:
-                st.error(price_reason or "Price unavailable")
+        def part_card(col, title, part, price, price_reason):
+            with col:
+                st.markdown(f"**{md(title)}**")
+                if part is None:
+                    st.write("—")
+                    return
+                dk_pn = md(price.digikey_pn if price else part.digikey_pn) or "—"
+                st.markdown(f"**{md(part.manufacturer)} {md(part.mpn)}**  \nDigi-Key PN: {dk_pn}"
+                            f"  \n{md(part.description)}  \nStatus: {md(part.status)} · retrieved {md(part.retrieved_at)}")
+                links = []
+                if part.product_url:
+                    links.append(f"[Digi-Key listing]({part.product_url})")
+                if part.datasheet_url:
+                    links.append(f"[Datasheet]({part.datasheet_url})")
+                st.markdown(" · ".join(links) if links else ("_No links (synthetic part)_" if part.data_origin == "synthetic" else "_No Digi-Key or datasheet link listed_"))
+                if price:
+                    st.markdown(f"**{price.unit_price:.4f} {price.currency}** at **{price.quantity:,}** units "
+                                f"({md(price.package)})")
+                    for n in price.notes:
+                        st.caption("• " + md(n))
+                    with st.expander("All listed price breaks"):
+                        st.dataframe(report.price_breaks_table(price), hide_index=True, width="stretch")
+                else:
+                    st.error(md(price_reason or "Price unavailable"))
 
-    a, b = st.columns(2)
-    part_card(a, "Baseline", pr.baseline, pr.baseline_price, pr.baseline_price_reason)
-    part_card(b, f"Comparison — {pr.manufacturer}", pr.comparison, pr.comparison_price, pr.comparison_price_reason)
+        a, b = st.columns(2)
+        part_card(a, "Baseline", pr.baseline, pr.baseline_price, pr.baseline_price_reason)
+        part_card(b, f"Comparison — {pr.manufacturer}", pr.comparison, pr.comparison_price, pr.comparison_price_reason)
 
-    if pr.factor is not None:
-        st.success(f"Factor **{pr.factor:.3f}** — {pr.manufacturer} is "
-                   f"{abs(pr.factor - 1) * 100:.1f}% {'more' if pr.factor > 1 else 'less'} expensive"
-                   + ("" if pr.included else f" · ⚠ {pr.reason}"))
-    elif pr.reason:
-        st.warning(pr.reason)
-    for f in pr.flags:
-        st.caption("⚑ " + f)
+        if pr.factor is not None:
+            st.success(f"Factor **{pr.factor:.3f}** — {md(pr.manufacturer)} is "
+                       f"{abs(pr.factor - 1) * 100:.1f}% {'more' if pr.factor > 1 else 'less'} expensive"
+                       + ("" if pr.included else f" · ⚠ {md(pr.reason)}"))
+        elif pr.reason:
+            st.warning(md(pr.reason))
+        for f in pr.flags:
+            st.caption("⚑ " + md(f))
 
-    if pr.baseline_reason:
-        st.markdown(f"**Why this baseline part:** {pr.baseline_reason}")
-    if pr.match:
-        st.markdown(f"**Match:** {pr.match.score_pct:.1f}% · {CONF_BADGE[pr.match.confidence.value]} — "
-                    f"{pr.match.confidence_reason}")
-        st.markdown(f"**Why this comparison part:** {pr.selection_reason}")
-        st.caption(f"Candidates: {pr.candidates_found} found · {pr.candidates_eligible} eligible · "
-                   f"{pr.candidates_accepted} passed must-match")
-        if pr.rejection_reasons:
-            st.caption("Rejected on must-match: " + ", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons))
-        spec = report.spec_table(pr)
-        st.dataframe(spec.style.map(lambda v: STATUS_COLORS.get(v, ""), subset=["Status"]),
-                     width="stretch", hide_index=True, height=min(38 * (len(spec) + 1), 900))
-        if pr.alternatives:
-            st.markdown("**Similar alternatives considered**")
-            st.dataframe(pd.DataFrame([{
-                "Part": f"{c.part.manufacturer} {c.part.mpn}", "Match %": c.match.score_pct,
-                "Confidence": c.match.confidence.value,
-                "Price": None if c.price is None else f"{c.price.unit_price:.4f} @ {c.price.quantity:,}",
-                "Issues": "; ".join(f"{f.label} ({f.status.value})" for f in c.match.issues()
-                                    if f.status != Status.MATCH) or "—",
-            } for c in pr.alternatives]), hide_index=True, width="stretch")
-    elif pr.rejection_reasons:
-        st.caption("Rejected on must-match: " + ", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons))
+        if pr.baseline_reason:
+            st.markdown(f"**Why this baseline part:** {md(pr.baseline_reason)}")
+        if pr.match:
+            st.markdown(f"**Match:** {pr.match.score_pct:.1f}% · {CONF_BADGE[pr.match.confidence.value]} — "
+                        f"{md(pr.match.confidence_reason)}")
+            st.markdown(f"**Why this comparison part:** {md(pr.selection_reason)}")
+            st.caption(f"Candidates: {pr.candidates_found} found · {pr.candidates_eligible} eligible · "
+                       f"{pr.candidates_accepted} passed must-match")
+            if pr.rejection_reasons:
+                st.caption("Rejected on must-match: " + md(", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons)))
+            spec = report.spec_table(pr)
+            st.dataframe(spec.style.map(lambda v: STATUS_COLORS.get(v, ""), subset=["Status"]),
+                         width="stretch", hide_index=True, height=min(38 * (len(spec) + 1), 900))
+            if pr.alternatives:
+                st.markdown("**Similar alternatives considered**")
+                st.dataframe(pd.DataFrame([{
+                    "Part": f"{c.part.manufacturer} {c.part.mpn}", "Match %": c.match.score_pct,
+                    "Confidence": c.match.confidence.value,
+                    "Price": None if c.price is None else f"{c.price.unit_price:.4f} @ {c.price.quantity:,}",
+                    "Issues": "; ".join(f"{f.label} ({f.status.value})" for f in c.match.issues()
+                                        if f.status != Status.MATCH) or "—",
+                } for c in pr.alternatives]), hide_index=True, width="stretch")
+        elif pr.rejection_reasons:
+            st.caption("Rejected on must-match: " + md(", ".join(f"{k} ({v})" for k, v in pr.rejection_reasons)))
 
 with tab_trace:
     st.dataframe(report.trace_table(res), width="stretch", hide_index=True, height=600)

@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from typing import Callable, Optional
 
 from .categories import CATEGORIES, CategoryDef
+from .digikey import DigiKeyAuthError, DigiKeyBudgetError, DigiKeyError
 from .matching import compare_parts
 from .models import CONFIDENCE_RANK, Confidence, MatchResult, Part, PriceSelection, Status, Tier
 from .pricing import select_price
@@ -137,8 +138,8 @@ class ConnectorFactorAgent:
 
     # ------------------------------------------------------------------ logging
     def log(self, level: str, step: str, message: str):
-        assert self.result is not None
-        self.result.trace.append(TraceEvent(_now(), level, step, message))
+        if self.result is not None:
+            self.result.trace.append(TraceEvent(_now(), level, step, message))
 
     # ------------------------------------------------------------------ helpers
     def _resolve(self, name: str) -> list[dict]:
@@ -202,23 +203,69 @@ class ConnectorFactorAgent:
                  f"{', '.join(CATEGORIES[c].label for c in cfg.categories)}; pins {cfg.pins}; "
                  f"target quantity {cfg.target_qty:,}; source: {self.source.description}")
 
+        # Normalize inputs: unique comparison names (case-insensitive), valid categories and pin counts.
+        seen_names: set[str] = set()
+        names: list[str] = []
+        for n in cfg.comparisons:
+            n = (n or "").strip()
+            if n and n.lower() not in seen_names and n.lower() != cfg.baseline.strip().lower():
+                seen_names.add(n.lower())
+                names.append(n)
+            elif n:
+                self.log("warn", "Inputs", f'Ignored comparison "{n}" (duplicate or same as baseline)')
+        cfg.comparisons = names
+        cfg.categories = [c for c in dict.fromkeys(cfg.categories) if c in CATEGORIES]
+        cfg.pins = sorted({int(p) for p in cfg.pins if int(p) > 0})
+
         base_ids = {str(m["Id"]) for m in self._resolve(cfg.baseline)}
-        comp_ids = {name: {str(m["Id"]) for m in self._resolve(name)} for name in cfg.comparisons}
+        comp_ids: dict[str, set[str]] = {}
+        self._same_as_baseline: set[str] = set()
+        for name in cfg.comparisons:
+            ids = {str(m["Id"]) for m in self._resolve(name)}
+            overlap = ids & base_ids
+            if overlap and overlap == ids:
+                self._same_as_baseline.add(name)
+            if overlap:
+                self.log("warn", "Resolve manufacturer",
+                         f'"{name}" shares {len(overlap)} Digi-Key manufacturer entr{"y" if len(overlap) == 1 else "ies"} '
+                         f"with the baseline; those entries are excluded so the baseline is never compared with itself")
+                ids -= overlap
+            comp_ids[name] = ids
 
         total_steps = max(1, len(cfg.categories) * len(cfg.pins))
         step = 0
+        budget_hit: Optional[str] = None
         for cat_key in cfg.categories:
             cat = CATEGORIES[cat_key]
             for pins in cfg.pins:
                 step += 1
                 self.progress(step / total_steps, f"{cat.label} · {pins} positions")
-                self._run_cell(cfg, cat, pins, base_ids, comp_ids)
+                if budget_hit:
+                    self._fail_cell(cat, pins, comp_ids, f"Not run: {budget_hit}")
+                    continue
+                try:
+                    self._run_cell(cfg, cat, pins, base_ids, comp_ids)
+                except DigiKeyAuthError:
+                    raise
+                except DigiKeyBudgetError as e:
+                    budget_hit = str(e)
+                    self.log("error", f"{cat.label} · {pins} pos", budget_hit)
+                    self._fail_cell(cat, pins, comp_ids, f"Not run: {budget_hit}")
+                except DigiKeyError as e:
+                    self.log("error", f"{cat.label} · {pins} pos", f"Data retrieval failed: {e}")
+                    self._fail_cell(cat, pins, comp_ids, f"Data retrieval failed: {e}")
 
         self._summarize(cfg)
         self.result.finished_at = _now()
         self.log("info", "Done", f"{sum(p.included for p in self.result.pairs)} valid factors "
                                  f"from {len(self.result.pairs)} comparisons")
         return self.result
+
+    def _fail_cell(self, cat: CategoryDef, pins: int, comp_ids, reason: str):
+        """Record a cell that could not be evaluated; drop any partial rows already added for it."""
+        self.result.pairs = [p for p in self.result.pairs if not (p.category == cat.key and p.pins == pins)]
+        for name in comp_ids:
+            self.result.pairs.append(PairResult(cat.key, cat.label, pins, name, None, None, "", "", reason=reason))
 
     def _run_cell(self, cfg: RunConfig, cat: CategoryDef, pins: int, base_ids, comp_ids):
         cell = f"{cat.label} · {pins} pos"
@@ -282,7 +329,9 @@ class ConnectorFactorAgent:
         # ---- per manufacturer selection
         for name, comps in comp_parts.items():
             if not comp_ids[name]:
-                blank(name, "Manufacturer not found on Digi-Key", base, bprice, bwhy, breason)
+                why = ("Same Digi-Key manufacturer as the baseline; not compared with itself"
+                       if name in self._same_as_baseline else "Manufacturer not found on Digi-Key")
+                blank(name, why, base, bprice, bwhy, breason)
                 continue
             accepted, rejected = best_sets[name]
             pr = PairResult(cat.key, cat.label, pins, name, base, bprice, bwhy, breason,

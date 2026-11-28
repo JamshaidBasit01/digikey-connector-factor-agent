@@ -60,6 +60,10 @@ class LiveSource:
                 data, ts = self.client.keyword_search(kw, manufacturer_ids, limit=50, offset=offset)
                 products = data.get("Products") or []
                 total = data.get("ProductsCount") or 0
+                # Use the currency Digi-Key actually priced in, not the one requested.
+                used = (data.get("SearchLocaleUsed") or {}).get("Currency") or self.currency
+                if used != self.currency:
+                    log("warn", f"Digi-Key priced this search in {used}, not {self.currency}")
                 for prod in products:
                     mpn = prod.get("ManufacturerProductNumber") or ""
                     mid = str((prod.get("Manufacturer") or {}).get("Id") or "")
@@ -67,7 +71,7 @@ class LiveSource:
                     if key in seen:
                         continue
                     self.recorded[key] = {"retrieved_at": ts, "product": prod}
-                    seen[key] = product_to_part(prod, currency=self.currency, retrieved_at=ts, data_origin="live")
+                    seen[key] = product_to_part(prod, currency=used, retrieved_at=ts, data_origin="live")
                 log("info", f'Digi-Key search "{kw}": {len(products)} results (offset {offset}, total {total})')
                 offset += 50
                 if not products or offset >= total:

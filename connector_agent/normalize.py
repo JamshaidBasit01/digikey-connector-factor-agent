@@ -31,6 +31,7 @@ ALIASES: dict[str, list[str]] = {
     "voltage": ["voltage rating", "voltage rating - dc", "voltage - rated"],
     "temperature": ["operating temperature"],
     "wire_gauge": ["wire gauge", "wire gauge or range - awg", "wire gauge or range"],
+    "contact_size": ["contact size", "terminal size", "contact width", "tab width", "contact series"],
     "housing_material": ["housing material", "insulation material", "material"],
     "contact_material": ["contact material"],
     "contact_finish": ["contact finish", "contact finish - mating"],
@@ -50,11 +51,14 @@ NON_COMPARABLE = {"packaging", "part status", "series", "base product number", "
 
 
 def _https(url: Optional[str]) -> Optional[str]:
-    if not url:
+    """Return a safe absolute http(s) URL, or None. Rejects javascript:, data:, file: and the like."""
+    if not url or not isinstance(url, str):
         return None
     url = url.strip()
     if url.startswith("//"):
-        return "https:" + url
+        url = "https:" + url
+    if not re.match(r"^https?://[^\s<>\"'`]+$", url, re.I):
+        return None
     return url
 
 
@@ -333,6 +337,10 @@ def product_to_part(product: dict, *, currency: str, retrieved_at: str, data_ori
     b.simple("voltage", units.parse_voltage_v)
     b.simple("temperature", units.parse_temp_range)
     b.simple("wire_gauge", units.parse_awg_range)
+    hit = b.lookup("contact_size")
+    if hit:  # numeric size when given in mm/inch (e.g. 0.64mm tab), otherwise the normalized text (e.g. "Size 16")
+        mm = units.parse_length_mm(hit[1])
+        b.put("contact_size", hit[1], mm if mm is not None else _norm_text(hit[1]).lower(), hit[0])
 
     # Materials and secondary
     for key in ("housing_material", "contact_material", "contact_finish", "color", "flammability",

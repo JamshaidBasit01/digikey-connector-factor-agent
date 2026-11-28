@@ -67,7 +67,34 @@ def pairs_table(res: RunResult) -> pd.DataFrame:
             "Baseline datasheet": pr.baseline.datasheet_url if pr.baseline else None,
             "Comparison Digi-Key link": pr.comparison.product_url if pr.comparison else None,
             "Comparison datasheet": pr.comparison.datasheet_url if pr.comparison else None,
+            "Baseline retrieved (UTC)": pr.baseline.retrieved_at if pr.baseline else None,
+            "Comparison retrieved (UTC)": pr.comparison.retrieved_at if pr.comparison else None,
+            "Currency": res.currency,
         })
+    return pd.DataFrame(rows)
+
+
+def all_price_breaks_table(res: RunResult) -> pd.DataFrame:
+    """Every listed price break of every selected part, with the selected break marked."""
+    rows, seen = [], set()
+    for pr in res.pairs:
+        for role, part, sel in (("Baseline", pr.baseline, pr.baseline_price),
+                                ("Comparison", pr.comparison, pr.comparison_price)):
+            if part is None or (part.manufacturer, part.mpn) in seen:
+                continue
+            seen.add((part.manufacturer, part.mpn))
+            if not part.price_breaks:
+                rows.append({"Role": role, "Manufacturer": part.manufacturer, "MPN": part.mpn,
+                             "Digi-Key PN": part.digikey_pn, "Packaging": "—", "Break quantity": None,
+                             "Unit price": None, "Currency": part.currency, "Selected": "Price unavailable",
+                             "Retrieved (UTC)": part.retrieved_at})
+            for b in sorted(part.price_breaks, key=lambda x: (x.package, x.quantity)):
+                chosen = bool(sel and b.quantity == sel.quantity and b.digikey_pn == sel.digikey_pn
+                              and b.package == sel.package)
+                rows.append({"Role": role, "Manufacturer": part.manufacturer, "MPN": part.mpn,
+                             "Digi-Key PN": b.digikey_pn, "Packaging": b.package, "Break quantity": b.quantity,
+                             "Unit price": b.unit_price, "Currency": part.currency,
+                             "Selected": "Yes" if chosen else "", "Retrieved (UTC)": part.retrieved_at})
     return pd.DataFrame(rows)
 
 
@@ -147,6 +174,7 @@ def to_excel(res: RunResult) -> bytes:
         summary_table(res).to_excel(xw, sheet_name="Manufacturer summary", index=False)
         pairs_table(res).to_excel(xw, sheet_name="Spec match & pricing", index=False)
         specs_long_table(res).to_excel(xw, sheet_name="Field-by-field evidence", index=False)
+        all_price_breaks_table(res).to_excel(xw, sheet_name="Price breaks", index=False)
         trace_table(res).to_excel(xw, sheet_name="Agent trace", index=False)
         pd.DataFrame([
             {"Item": "Data source", "Value": res.source_description},
@@ -157,10 +185,21 @@ def to_excel(res: RunResult) -> bytes:
             {"Item": "Run finished (UTC)", "Value": res.finished_at},
         ]).to_excel(xw, sheet_name="Run info", index=False)
         for ws in xw.book.worksheets:
+            for row in ws.iter_rows():
+                for c in row:
+                    # Formula injection guard: listing text such as "=HYPERLINK(...)" must stay text.
+                    if c.data_type == "f":
+                        c.data_type = "s"
             for col in ws.columns:
                 width = max(len(str(c.value or "")) for c in col[:200])
                 ws.column_dimensions[col[0].column_letter].width = min(max(10, width + 2), 70)
     return buf.getvalue()
+
+
+def _md_cell(v):
+    if isinstance(v, str):
+        return v.replace("|", "\\|").replace("\n", " ")
+    return v
 
 
 def _jsonable(o):
@@ -180,8 +219,11 @@ def to_json(res: RunResult) -> str:
 
 
 def to_markdown(res: RunResult) -> str:
+    pairs = pairs_table(res)
     lines = [
         "# Connector manufacturer price factors",
+        *(["", "> **SYNTHETIC demo data** — invented parts and prices; not for pricing decisions."]
+          if res.origin == "synthetic" else []),
         "",
         f"- **Baseline:** {res.config.baseline}",
         f"- **Compared:** {', '.join(res.config.comparisons)}",
@@ -190,12 +232,12 @@ def to_markdown(res: RunResult) -> str:
         "",
         "## Manufacturer summary",
         "",
-        summary_table(res).to_markdown(index=False),
+        summary_table(res).map(_md_cell).to_markdown(index=False),
         "",
         "## Specification match and pricing",
         "",
-        pairs_table(res).drop(columns=[c for c in pairs_table(res).columns if "link" in c or "datasheet" in c])
-        .to_markdown(index=False),
+        pairs.drop(columns=[c for c in pairs.columns if "link" in c or "datasheet" in c])
+        .map(_md_cell).to_markdown(index=False),
         "",
         "## Sources",
         "",
@@ -203,9 +245,10 @@ def to_markdown(res: RunResult) -> str:
     seen = set()
     for pr in res.pairs:
         for p in (pr.baseline, pr.comparison):
-            if p is None or p.mpn in seen:
+            if p is None or (p.manufacturer, p.mpn) in seen:
                 continue
-            seen.add(p.mpn)
-            lines.append(f"- {p.manufacturer} {p.mpn}: [Digi-Key]({p.product_url or ''}) · "
-                         f"[Datasheet]({p.datasheet_url or ''}) · retrieved {p.retrieved_at}")
+            seen.add((p.manufacturer, p.mpn))
+            dk = f"[Digi-Key]({p.product_url})" if p.product_url else "Digi-Key link not available"
+            ds = f"[Datasheet]({p.datasheet_url})" if p.datasheet_url else "datasheet link not available"
+            lines.append(f"- {_md_cell(p.manufacturer)} {_md_cell(p.mpn)}: {dk} · {ds} · retrieved {p.retrieved_at}")
     return "\n".join(lines)

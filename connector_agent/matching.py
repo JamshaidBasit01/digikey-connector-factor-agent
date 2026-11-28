@@ -140,6 +140,8 @@ FIELDS: list[FieldDef] = [
     FieldDef("keying", "Keying / polarization", Tier.IMPORTANT, eq),
     FieldDef("positions_loaded", "Populated positions", Tier.IMPORTANT, eq_num(0)),
     FieldDef("wire_gauge", "Wire gauge range", Tier.IMPORTANT, awg_cover, _not_board_only),
+    FieldDef("contact_size", "Contact size", Tier.IMPORTANT, lambda a, b: eq_num(0.01)(a, b)
+             if isinstance(a, float) and isinstance(b, float) else eq(a, b), _not_board_only),
     FieldDef("current", "Current rating", Tier.IMPORTANT, rating_ge("A")),
     FieldDef("voltage", "Voltage rating", Tier.IMPORTANT, rating_ge("V")),
     FieldDef("temperature", "Operating temperature", Tier.IMPORTANT, range_cover("°C")),
@@ -161,7 +163,7 @@ FIELDS: list[FieldDef] = [
 OPTIONAL_WHEN_BOTH_MISSING = {
     "uv", "secondary_lock", "positions_loaded", "shrouding", "ip_rating", "keying", "usage",
     "flammability", "color", "contact_finish", "housing_material", "contact_material",
-    "height_above_board", "ffc_type",
+    "height_above_board", "ffc_type", "contact_size",
 }
 
 # Must-match fields that some categories do not define (e.g. FPC/FFC listings carry no
