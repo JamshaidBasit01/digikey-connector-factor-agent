@@ -170,7 +170,7 @@ with st.sidebar:
     server_keys = bool(cid and csec)
     if mode == "Live Digi-Key API":
         if cid and csec:
-            st.success("Connected to Digi-Key (secure server credentials)")
+            st.success("Connected to Digi-Key")
         else:
             st.info("Enter your Digi-Key Production app credentials. They are used for this session only "
                     "and are never stored or displayed.")
@@ -190,12 +190,13 @@ with st.sidebar:
     max_results = 100
     if mode == "Live Digi-Key API":
         max_results = st.slider("Max results per search term", 50, 300, 100, step=50,
-                                help="Each 50 results is one API call per search term.")
+                                help="Higher values search more listings and take longer.")
         budget = budget_from_env()
         terms = sum(len(CATEGORIES[c].search_terms) for c in cats) if cats else 0
         est = terms * len(pins) * (1 + len(comparisons)) * -(-max_results // 50) + 1
-        st.caption(f"Up to ~{est:,} Digi-Key calls (cached results are free). Per-run budget: {budget:,} calls."
-                   + (" ⚠ This run may stop early at the budget; results so far are kept." if est > budget else ""))
+        if est > budget:
+            st.caption("This selection is large; the analysis may stop early and keep the results found so far. "
+                       "Select fewer categories or pin counts for a complete run.")
     run = st.button("Run agent", type="primary", width="stretch")
 
 # ----------------------------------------------------------------------------- header

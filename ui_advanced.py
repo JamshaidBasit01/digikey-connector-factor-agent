@@ -172,7 +172,7 @@ def render_cost(res, ctx):
                 "products or the same product family; board-mount, IDC and FPC parts have contacts built in. "
                 "Components are compared like-for-like (same plating, 20 AWG range) and never estimated.")
         if ctx["live"] and not st.session_state.get("conn_key") == ("conn", res.started_at):
-            st.caption("Live mode: components are retrieved from Digi-Key (about 2–4 calls per housing, cached).")
+            st.caption("Live data: terminal, seal and mating-half prices are retrieved from Digi-Key for each housing.")
         with st.spinner("Pricing full connections…"):
             items = _connection_items(res, ctx)
         if not items:
@@ -349,8 +349,8 @@ def render_monitoring(res, ctx):
     grid = ctx["grid"]
     folder = ctx["root"] / "data" / "history"
     section("Monitoring & alerts",
-            "Every recorded run is kept as a dated price record. A weekly GitHub Actions job records live Digi-Key "
-            "prices automatically. Alerts compare this run with the most recent earlier record: price changes of 5% "
+            "Every recorded run is kept as a dated price record, and live Digi-Key prices are recorded "
+            "automatically every Monday. Alerts compare this run with the most recent earlier record: price changes of 5% "
             "or more, stock drops, lifecycle changes and factor movements.")
     records = history.load(folder)
     cur = history.record(res)
@@ -360,8 +360,7 @@ def render_monitoring(res, ctx):
     k[1].metric("Latest record", nice_time(records[-1]["recorded_at"]) if records else "—")
     k[2].metric("Compared with", nice_time(prev["recorded_at"]) if prev else "—")
     if prev is None:
-        st.info("No earlier record to compare with. Alerts appear when this run is compared with an older record "
-                "(for example a live run, or after the next weekly recording).")
+        st.info("No earlier price record to compare with yet. Alerts appear after the next weekly recording.")
     else:
         al = history.alerts(prev, cur)
         if al.empty:
@@ -380,11 +379,6 @@ def render_monitoring(res, ctx):
             tooltip=["Date:T", "Category", "Manufacturer", alt.Tooltip("Mean factor:Q", format=".3f")]))
     else:
         st.caption("The factor trend chart appears once two or more dated records exist.")
-    with st.expander("Weekly automatic recording (GitHub Actions)"):
-        st.markdown("The workflow `.github/workflows/weekly-price-history.yml` runs every Monday 06:00 UTC. "
-                    "Add the repository secrets **DIGIKEY_CLIENT_ID** and **DIGIKEY_CLIENT_SECRET** "
-                    "(Settings → Secrets and variables → Actions). Each run commits a new dated record and refreshes "
-                    "the dataset; the app picks it up on its next deploy.")
     c1, c2 = st.columns(2)
     with c1:
         st.download_button("JSON: this run's price record", json.dumps(cur, indent=1), f"pinfactor_record_{cur['date']}.json",
@@ -394,7 +388,7 @@ def render_monitoring(res, ctx):
             try:
                 st.success(f"Saved {history.save(res, folder).name}")
             except OSError:
-                st.warning("This deployment cannot write files; download the record instead.")
+                st.warning("The record could not be saved. Download it instead.")
 
 
 # ============================================================================ review & certificates
@@ -465,7 +459,7 @@ def render_review(res, ctx):
                            icon=":material/download:", width="stretch", disabled=not log.records)
     with c2:
         upl = st.file_uploader("Import an audit trail (CSV)", type=["csv"], key="audit_up",
-                               help="Merge decisions recorded in another session.")
+                               help="Add decisions exported earlier from this audit trail.")
         if upl is not None and st.session_state.get("audit_merged") != upl.file_id:
             log.merge(review.ReviewLog.parse(upl.getvalue().decode("utf-8-sig", errors="replace")))
             st.session_state["audit_merged"] = upl.file_id

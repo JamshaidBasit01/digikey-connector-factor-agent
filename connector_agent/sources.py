@@ -76,7 +76,7 @@ class LiveSource:
                 # Use the currency Digi-Key actually priced in, not the one requested.
                 used = (data.get("SearchLocaleUsed") or {}).get("Currency") or self.currency
                 if used != self.currency:
-                    log("warn", f"Digi-Key priced this search in {used}, not {self.currency}")
+                    log("warn", f"Digi-Key priced these listings in {used} instead of {self.currency}")
                 for prod in products:
                     mpn = prod.get("ManufacturerProductNumber") or ""
                     mid = str((prod.get("Manufacturer") or {}).get("Id") or "")
@@ -85,7 +85,7 @@ class LiveSource:
                         continue
                     self.recorded[key] = {"retrieved_at": ts, "product": prod}
                     seen[key] = product_to_part(prod, currency=used, retrieved_at=ts, data_origin="live")
-                log("info", f'Digi-Key search "{kw}": {len(products)} results (offset {offset}, total {total})')
+                log("info", f'Digi-Key search "{kw}": {offset + len(products)} of {total} listings retrieved')
                 self.searches[skey] = list(seen)
                 offset += 50
                 if not products or offset >= total:
@@ -217,5 +217,5 @@ class SnapshotSource:
             if str((prod.get("Manufacturer") or {}).get("Id")) in ids:
                 out.append(product_to_part(prod, currency=self.currency,
                                            retrieved_at=rec.get("retrieved_at", ""), data_origin=self.origin))
-        log("info", f"Snapshot pool: {len(out)} products for the selected manufacturer IDs")
+        log("info", f"Digi-Key dataset: {len(out)} listings for the selected manufacturers")
         return out

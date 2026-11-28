@@ -105,8 +105,8 @@ class DigiKeyClient:
             n = self.calls_today()
             if n >= self.daily_cap:
                 raise DigiKeyBudgetError(
-                    f"Daily Digi-Key call cap for this demo reached ({self.daily_cap} calls, UTC day). "
-                    "Use the demo or snapshot source, or try again tomorrow."
+                    "Today's live Digi-Key usage limit has been reached. Select the Digi-Key dataset as the "
+                    "price source, or try live data again tomorrow."
                 )
             tmp = p.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps({"date": _today(), "calls": n + 1}), encoding="utf-8")
@@ -128,18 +128,18 @@ class DigiKeyClient:
                 timeout=self.timeout,
             )
         except requests.RequestException as e:
-            raise DigiKeyAuthError(f"Could not reach the Digi-Key token endpoint ({type(e).__name__}).") from None
+            raise DigiKeyAuthError("Digi-Key could not be reached. Check the connection and try again.") from None
         if r.status_code != 200:
             raise DigiKeyAuthError(
-                f"Digi-Key authentication failed (HTTP {r.status_code}). Check the Client ID/Secret and "
-                "that the app is a Production app subscribed to Product Information V4."
+                "Digi-Key did not accept the credentials. Check the Client ID and Client Secret, and that the "
+                "Digi-Key app has access to Product Information V4."
             )
         try:
             body = r.json()
             self._token = body["access_token"]
             self._token_exp = time.time() + float(body.get("expires_in", 600))
         except (ValueError, KeyError, TypeError):
-            raise DigiKeyAuthError("Digi-Key token response was not understood.") from None
+            raise DigiKeyAuthError("Digi-Key sign-in could not be completed. Please try again.") from None
         return self._token
 
     def _headers(self) -> dict[str, str]:
@@ -185,8 +185,8 @@ class DigiKeyClient:
         for attempt in range(5):
             if self.call_budget is not None and self.calls_made >= self.call_budget:
                 raise DigiKeyBudgetError(
-                    f"API call budget for this run reached ({self.call_budget} calls). Narrow the categories or "
-                    "pin counts, or raise MAX_API_CALLS_PER_RUN."
+                    "The live search budget for one analysis was reached. Select fewer categories or pin "
+                    "counts and run again."
                 )
             self._reserve_daily_call()
             try:
@@ -231,11 +231,11 @@ class DigiKeyClient:
                 return {}, datetime.now(timezone.utc).isoformat(timespec="seconds")
             if r.status_code in (401, 403):
                 raise DigiKeyAuthError(
-                    f"Digi-Key refused the request (HTTP {r.status_code}). Check that the app is subscribed to "
-                    "Product Information V4."
+                    "Digi-Key refused the request. Check that the Digi-Key app has access to Product "
+                    "Information V4."
                 )
-            raise DigiKeyError(f"Digi-Key API error HTTP {r.status_code} on {path}: {r.text[:200]}")
-        raise DigiKeyError(f"Digi-Key API unavailable after retries on {path}: {last_err}")
+            raise DigiKeyError("Digi-Key returned an unexpected response. Please try again shortly.")
+        raise DigiKeyError("Digi-Key is temporarily unavailable. Please try again shortly.")
 
     # ------------------------------------------------------------------ endpoints
     def manufacturers(self) -> list[dict]:
