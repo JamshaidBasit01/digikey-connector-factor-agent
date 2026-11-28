@@ -1,6 +1,6 @@
 """Price history and alerts.
 
-Each run can be recorded as a compact JSON file (data/history/YYYY-MM-DD.json): factors per pair and, per part,
+Each run can be recorded as a compact JSON file (data/history/YYYY-MM-DD_HHMM.json): factors per pair and, per part,
 the price at the target break, stock and lifecycle status. A weekly GitHub Actions job records the live API.
 Alerts compare the latest two records (or the current run with the latest record):
   * price change of 5% or more on any part;
@@ -51,7 +51,8 @@ def save(res, folder: Path) -> Path:
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     rec = record(res)
-    path = folder / f"{rec['date']}.json"
+    stamp = rec["recorded_at"][:16].replace(":", "").replace("T", "_")  # several runs per day never overwrite
+    path = folder / f"{stamp}.json"
     path.write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
     return path
 
@@ -106,7 +107,7 @@ def factor_series(records: list[dict]) -> pd.DataFrame:
     for rec in records:
         for p in rec.get("pairs", []):
             if p.get("factor") is not None and p.get("included"):
-                rows.append({"Date": rec["date"], "Category": p["category"], "Manufacturer": p["manufacturer"],
+                rows.append({"Date": rec.get("recorded_at", rec["date"])[:16], "Category": p["category"], "Manufacturer": p["manufacturer"],
                              "Pins": p["pins"], "Factor": p["factor"]})
     if not rows:
         return pd.DataFrame(columns=["Date", "Category", "Manufacturer", "Mean factor"])

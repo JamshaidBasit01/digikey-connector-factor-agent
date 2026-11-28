@@ -1,0 +1,1047 @@
+{
+ "baseline": "TE Connectivity",
+ "currency": "USD",
+ "date": "2026-11-28",
+ "pairs": [
+  {
+   "baseline": "1-1670915-1",
+   "category": "Sealed",
+   "comparison": "0349002120",
+   "factor": 0.60833,
+   "included": true,
+   "key": "sealed|2|Molex",
+   "manufacturer": "Molex",
+   "pins": 2
+  },
+  {
+   "baseline": "1-1670915-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|2|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 2
+  },
+  {
+   "baseline": "1-1670915-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|2|Lear",
+   "manufacturer": "Lear",
+   "pins": 2
+  },
+  {
+   "baseline": "1-1703494-1",
+   "category": "Sealed",
+   "comparison": "0348993080",
+   "factor": 0.63028,
+   "included": true,
+   "key": "sealed|3|Molex",
+   "manufacturer": "Molex",
+   "pins": 3
+  },
+  {
+   "baseline": "1-1703494-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|3|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 3
+  },
+  {
+   "baseline": "1-1703494-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|3|Lear",
+   "manufacturer": "Lear",
+   "pins": 3
+  },
+  {
+   "baseline": "2141466-1",
+   "category": "Sealed",
+   "comparison": "2042200004",
+   "factor": 1.49026,
+   "included": true,
+   "key": "sealed|4|Molex",
+   "manufacturer": "Molex",
+   "pins": 4
+  },
+  {
+   "baseline": "2141466-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|4|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 4
+  },
+  {
+   "baseline": "2141466-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|4|Lear",
+   "manufacturer": "Lear",
+   "pins": 4
+  },
+  {
+   "baseline": "1-2141520-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|5|Molex",
+   "manufacturer": "Molex",
+   "pins": 5
+  },
+  {
+   "baseline": "1-2141520-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|5|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 5
+  },
+  {
+   "baseline": "1-2141520-1",
+   "category": "Sealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "sealed|5|Lear",
+   "manufacturer": "Lear",
+   "pins": 5
+  },
+  {
+   "baseline": "640456-2",
+   "category": "Unsealed",
+   "comparison": "0022272021",
+   "factor": 1.46999,
+   "included": true,
+   "key": "unsealed|2|Molex",
+   "manufacturer": "Molex",
+   "pins": 2
+  },
+  {
+   "baseline": "640456-2",
+   "category": "Unsealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "unsealed|2|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 2
+  },
+  {
+   "baseline": "640456-2",
+   "category": "Unsealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "unsealed|2|Lear",
+   "manufacturer": "Lear",
+   "pins": 2
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Unsealed",
+   "comparison": "0901200763",
+   "factor": 0.9198,
+   "included": true,
+   "key": "unsealed|3|Molex",
+   "manufacturer": "Molex",
+   "pins": 3
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Unsealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "unsealed|3|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 3
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Unsealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "unsealed|3|Lear",
+   "manufacturer": "Lear",
+   "pins": 3
+  },
+  {
+   "baseline": "640456-4",
+   "category": "Unsealed",
+   "comparison": "0022272041",
+   "factor": 1.31136,
+   "included": true,
+   "key": "unsealed|4|Molex",
+   "manufacturer": "Molex",
+   "pins": 4
+  },
+  {
+   "baseline": "640456-4",
+   "category": "Unsealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "unsealed|4|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 4
+  },
+  {
+   "baseline": "640456-4",
+   "category": "Unsealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "unsealed|4|Lear",
+   "manufacturer": "Lear",
+   "pins": 4
+  },
+  {
+   "baseline": "5-103735-4",
+   "category": "Unsealed",
+   "comparison": "0705430109",
+   "factor": 1.66067,
+   "included": true,
+   "key": "unsealed|5|Molex",
+   "manufacturer": "Molex",
+   "pins": 5
+  },
+  {
+   "baseline": "5-103735-4",
+   "category": "Unsealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "unsealed|5|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 5
+  },
+  {
+   "baseline": "5-103735-4",
+   "category": "Unsealed",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "unsealed|5|Lear",
+   "manufacturer": "Lear",
+   "pins": 5
+  },
+  {
+   "baseline": "5-520314-2",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|2|Molex",
+   "manufacturer": "Molex",
+   "pins": 2
+  },
+  {
+   "baseline": "5-520314-2",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|2|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 2
+  },
+  {
+   "baseline": "5-520314-2",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|2|Lear",
+   "manufacturer": "Lear",
+   "pins": 2
+  },
+  {
+   "baseline": "969778-4",
+   "category": "FPC/FFC",
+   "comparison": "0015388030",
+   "factor": 0.2592,
+   "included": false,
+   "key": "fpc_ffc|3|Molex",
+   "manufacturer": "Molex",
+   "pins": 3
+  },
+  {
+   "baseline": "969778-4",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|3|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 3
+  },
+  {
+   "baseline": "969778-4",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|3|Lear",
+   "manufacturer": "Lear",
+   "pins": 3
+  },
+  {
+   "baseline": "2492104-4",
+   "category": "FPC/FFC",
+   "comparison": "0527460471",
+   "factor": 1.28342,
+   "included": true,
+   "key": "fpc_ffc|4|Molex",
+   "manufacturer": "Molex",
+   "pins": 4
+  },
+  {
+   "baseline": "2492104-4",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|4|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 4
+  },
+  {
+   "baseline": "2492104-4",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|4|Lear",
+   "manufacturer": "Lear",
+   "pins": 4
+  },
+  {
+   "baseline": "1734248-5",
+   "category": "FPC/FFC",
+   "comparison": "0526100572",
+   "factor": 2.27049,
+   "included": true,
+   "key": "fpc_ffc|5|Molex",
+   "manufacturer": "Molex",
+   "pins": 5
+  },
+  {
+   "baseline": "1734248-5",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|5|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 5
+  },
+  {
+   "baseline": "1734248-5",
+   "category": "FPC/FFC",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "fpc_ffc|5|Lear",
+   "manufacturer": "Lear",
+   "pins": 5
+  },
+  {
+   "baseline": "2321924-2",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|2|Molex",
+   "manufacturer": "Molex",
+   "pins": 2
+  },
+  {
+   "baseline": "2321924-2",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|2|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 2
+  },
+  {
+   "baseline": "2321924-2",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|2|Lear",
+   "manufacturer": "Lear",
+   "pins": 2
+  },
+  {
+   "baseline": "2307185-3",
+   "category": "Wire-to-wire",
+   "comparison": "2004711003",
+   "factor": 2.08421,
+   "included": true,
+   "key": "wire_to_wire|3|Molex",
+   "manufacturer": "Molex",
+   "pins": 3
+  },
+  {
+   "baseline": "2307185-3",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|3|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 3
+  },
+  {
+   "baseline": "2307185-3",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|3|Lear",
+   "manufacturer": "Lear",
+   "pins": 3
+  },
+  {
+   "baseline": "2296205-4",
+   "category": "Wire-to-wire",
+   "comparison": "1727080104",
+   "factor": 1.6827,
+   "included": true,
+   "key": "wire_to_wire|4|Molex",
+   "manufacturer": "Molex",
+   "pins": 4
+  },
+  {
+   "baseline": "2296205-4",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|4|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 4
+  },
+  {
+   "baseline": "2296205-4",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|4|Lear",
+   "manufacturer": "Lear",
+   "pins": 4
+  },
+  {
+   "baseline": "2348036-5",
+   "category": "Wire-to-wire",
+   "comparison": "2004531005",
+   "factor": 0.2913,
+   "included": true,
+   "key": "wire_to_wire|5|Molex",
+   "manufacturer": "Molex",
+   "pins": 5
+  },
+  {
+   "baseline": "2348036-5",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|5|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 5
+  },
+  {
+   "baseline": "2348036-5",
+   "category": "Wire-to-wire",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_wire|5|Lear",
+   "manufacturer": "Lear",
+   "pins": 5
+  },
+  {
+   "baseline": "640456-2",
+   "category": "Wire-to-board",
+   "comparison": "0022272021",
+   "factor": 1.46999,
+   "included": true,
+   "key": "wire_to_board|2|Molex",
+   "manufacturer": "Molex",
+   "pins": 2
+  },
+  {
+   "baseline": "640456-2",
+   "category": "Wire-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_board|2|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 2
+  },
+  {
+   "baseline": "640456-2",
+   "category": "Wire-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_board|2|Lear",
+   "manufacturer": "Lear",
+   "pins": 2
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Wire-to-board",
+   "comparison": "0901200763",
+   "factor": 0.9198,
+   "included": true,
+   "key": "wire_to_board|3|Molex",
+   "manufacturer": "Molex",
+   "pins": 3
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Wire-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_board|3|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 3
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Wire-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_board|3|Lear",
+   "manufacturer": "Lear",
+   "pins": 3
+  },
+  {
+   "baseline": "640456-4",
+   "category": "Wire-to-board",
+   "comparison": "0022272041",
+   "factor": 1.31136,
+   "included": true,
+   "key": "wire_to_board|4|Molex",
+   "manufacturer": "Molex",
+   "pins": 4
+  },
+  {
+   "baseline": "640456-4",
+   "category": "Wire-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_board|4|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 4
+  },
+  {
+   "baseline": "640456-4",
+   "category": "Wire-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_board|4|Lear",
+   "manufacturer": "Lear",
+   "pins": 4
+  },
+  {
+   "baseline": "5-103735-4",
+   "category": "Wire-to-board",
+   "comparison": "0705430109",
+   "factor": 1.66067,
+   "included": true,
+   "key": "wire_to_board|5|Molex",
+   "manufacturer": "Molex",
+   "pins": 5
+  },
+  {
+   "baseline": "5-103735-4",
+   "category": "Wire-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_board|5|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 5
+  },
+  {
+   "baseline": "5-103735-4",
+   "category": "Wire-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "wire_to_board|5|Lear",
+   "manufacturer": "Lear",
+   "pins": 5
+  },
+  {
+   "baseline": "5-146280-2",
+   "category": "Board-to-board",
+   "comparison": "0901200122",
+   "factor": 0.81003,
+   "included": true,
+   "key": "board_to_board|2|Molex",
+   "manufacturer": "Molex",
+   "pins": 2
+  },
+  {
+   "baseline": "5-146280-2",
+   "category": "Board-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "board_to_board|2|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 2
+  },
+  {
+   "baseline": "5-146280-2",
+   "category": "Board-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "board_to_board|2|Lear",
+   "manufacturer": "Lear",
+   "pins": 2
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Board-to-board",
+   "comparison": "0901200763",
+   "factor": 0.9198,
+   "included": true,
+   "key": "board_to_board|3|Molex",
+   "manufacturer": "Molex",
+   "pins": 3
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Board-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "board_to_board|3|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 3
+  },
+  {
+   "baseline": "5-146280-3",
+   "category": "Board-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "board_to_board|3|Lear",
+   "manufacturer": "Lear",
+   "pins": 3
+  },
+  {
+   "baseline": "5-102202-1",
+   "category": "Board-to-board",
+   "comparison": "0022112042",
+   "factor": 0.3519,
+   "included": false,
+   "key": "board_to_board|4|Molex",
+   "manufacturer": "Molex",
+   "pins": 4
+  },
+  {
+   "baseline": "5-102202-1",
+   "category": "Board-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "board_to_board|4|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 4
+  },
+  {
+   "baseline": "5-102202-1",
+   "category": "Board-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "board_to_board|4|Lear",
+   "manufacturer": "Lear",
+   "pins": 4
+  },
+  {
+   "baseline": "5-146277-5",
+   "category": "Board-to-board",
+   "comparison": "0022284055",
+   "factor": 0.32854,
+   "included": true,
+   "key": "board_to_board|5|Molex",
+   "manufacturer": "Molex",
+   "pins": 5
+  },
+  {
+   "baseline": "5-146277-5",
+   "category": "Board-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "board_to_board|5|Hirschmann",
+   "manufacturer": "Hirschmann",
+   "pins": 5
+  },
+  {
+   "baseline": "5-146277-5",
+   "category": "Board-to-board",
+   "comparison": null,
+   "factor": null,
+   "included": false,
+   "key": "board_to_board|5|Lear",
+   "manufacturer": "Lear",
+   "pins": 5
+  }
+ ],
+ "parts": {
+  "Molex|0015388030": {
+   "break": 2500,
+   "manufacturer": "Molex",
+   "mpn": "0015388030",
+   "price": 0.68834,
+   "status": "Active",
+   "stock": 6189,
+   "url": "https://www.digikey.com/en/products/detail/molex/0015388030/505817"
+  },
+  "Molex|0022112042": {
+   "break": 2000,
+   "manufacturer": "Molex",
+   "mpn": "0022112042",
+   "price": 0.41484,
+   "status": "Active",
+   "stock": 37115,
+   "url": "https://www.digikey.com/en/products/detail/molex/0022112042/172026"
+  },
+  "Molex|0022272021": {
+   "break": 2850,
+   "manufacturer": "Molex",
+   "mpn": "0022272021",
+   "price": 0.1298,
+   "status": "Active",
+   "stock": 73238,
+   "url": "https://www.digikey.com/en/products/detail/molex/0022272021/1130577"
+  },
+  "Molex|0022272041": {
+   "break": 1500,
+   "manufacturer": "Molex",
+   "mpn": "0022272041",
+   "price": 0.21821,
+   "status": "Active",
+   "stock": 29416,
+   "url": "https://www.digikey.com/en/products/detail/molex/0022272041/1130579"
+  },
+  "Molex|0022284055": {
+   "break": 1000,
+   "manufacturer": "Molex",
+   "mpn": "0022284055",
+   "price": 0.26609,
+   "status": "Active",
+   "stock": 18621,
+   "url": "https://www.digikey.com/en/products/detail/molex/0022284055/313930"
+  },
+  "Molex|0348993080": {
+   "break": 2800,
+   "manufacturer": "Molex",
+   "mpn": "0348993080",
+   "price": 0.44692,
+   "status": "Active",
+   "stock": 3949,
+   "url": "https://www.digikey.com/en/products/detail/molex/0348993080/15204308"
+  },
+  "Molex|0349002120": {
+   "break": 2500,
+   "manufacturer": "Molex",
+   "mpn": "0349002120",
+   "price": 0.46852,
+   "status": "Active",
+   "stock": null,
+   "url": "https://www.digikey.com/en/products/detail/molex/0349002120/5700299"
+  },
+  "Molex|0526100572": {
+   "break": 2000,
+   "manufacturer": "Molex",
+   "mpn": "0526100572",
+   "price": 0.91426,
+   "status": "Active",
+   "stock": 29722,
+   "url": "https://www.digikey.com/en/products/detail/molex/0526100572/4514262"
+  },
+  "Molex|0527460471": {
+   "break": 2000,
+   "manufacturer": "Molex",
+   "mpn": "0527460471",
+   "price": 0.49418,
+   "status": "Active",
+   "stock": 5313,
+   "url": "https://www.digikey.com/en/products/detail/molex/0527460471/3044842"
+  },
+  "Molex|0705430109": {
+   "break": 1000,
+   "manufacturer": "Molex",
+   "mpn": "0705430109",
+   "price": 1.74098,
+   "status": "Active",
+   "stock": 24432,
+   "url": "https://www.digikey.com/en/products/detail/molex/0705430109/1643358"
+  },
+  "Molex|0901200122": {
+   "break": 1000,
+   "manufacturer": "Molex",
+   "mpn": "0901200122",
+   "price": 0.24821,
+   "status": "Active",
+   "stock": 68035,
+   "url": "https://www.digikey.com/en/products/detail/molex/0901200122/760787"
+  },
+  "Molex|0901200763": {
+   "break": 1000,
+   "manufacturer": "Molex",
+   "mpn": "0901200763",
+   "price": 0.39121,
+   "status": "Active",
+   "stock": 33523,
+   "url": "https://www.digikey.com/en/products/detail/molex/0901200763/760800"
+  },
+  "Molex|1727080104": {
+   "break": 2500,
+   "manufacturer": "Molex",
+   "mpn": "1727080104",
+   "price": 0.40558,
+   "status": "Active",
+   "stock": 3211,
+   "url": "https://www.digikey.com/en/products/detail/molex/1727080104/9178210"
+  },
+  "Molex|2004531005": {
+   "break": 3600,
+   "manufacturer": "Molex",
+   "mpn": "2004531005",
+   "price": 0.46354,
+   "status": "Active",
+   "stock": 3467,
+   "url": "https://www.digikey.com/en/products/detail/molex/2004531005/11565232"
+  },
+  "Molex|2004711003": {
+   "break": 2500,
+   "manufacturer": "Molex",
+   "mpn": "2004711003",
+   "price": 0.39871,
+   "status": "Active",
+   "stock": 12737,
+   "url": "https://www.digikey.com/en/products/detail/molex/2004711003/13901823"
+  },
+  "Molex|2042200004": {
+   "break": 2520,
+   "manufacturer": "Molex",
+   "mpn": "2042200004",
+   "price": 1.67696,
+   "status": "Active",
+   "stock": 2037,
+   "url": "https://www.digikey.com/en/products/detail/molex/2042200004/8562411"
+  },
+  "TE Connectivity AMP Connectors|1-1670915-1": {
+   "break": 2000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "1-1670915-1",
+   "price": 0.77017,
+   "status": "Active",
+   "stock": 636,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-1670915-1/10478142"
+  },
+  "TE Connectivity AMP Connectors|1-1703494-1": {
+   "break": 2800,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "1-1703494-1",
+   "price": 0.70908,
+   "status": "Active",
+   "stock": 1103,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-1703494-1/10478184"
+  },
+  "TE Connectivity AMP Connectors|1-2141520-1": {
+   "break": 3000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "1-2141520-1",
+   "price": 0.90552,
+   "status": "Active",
+   "stock": 524,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-2141520-1/10478117"
+  },
+  "TE Connectivity AMP Connectors|1734248-5": {
+   "break": 2000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "1734248-5",
+   "price": 0.40267,
+   "status": "Active",
+   "stock": 8401,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1734248-5/2272385"
+  },
+  "TE Connectivity AMP Connectors|2141466-1": {
+   "break": 2500,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "2141466-1",
+   "price": 1.12528,
+   "status": "Active",
+   "stock": 2542,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/2141466-1/10468175"
+  },
+  "TE Connectivity AMP Connectors|2296205-4": {
+   "break": 2500,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "2296205-4",
+   "price": 0.24103,
+   "status": "Active",
+   "stock": 10162,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/2296205-4/10466680"
+  },
+  "TE Connectivity AMP Connectors|2307185-3": {
+   "break": 40000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "2307185-3",
+   "price": 0.1913,
+   "status": "Active",
+   "stock": null,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/2307185-3/11619386"
+  },
+  "TE Connectivity AMP Connectors|2321924-2": {
+   "break": 2300,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "2321924-2",
+   "price": 0.60443,
+   "status": "Active",
+   "stock": 9715,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/2321924-2/11679743"
+  },
+  "TE Connectivity AMP Connectors|2348036-5": {
+   "break": 7000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "2348036-5",
+   "price": 1.59127,
+   "status": "Active",
+   "stock": null,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/2348036-5/11621456"
+  },
+  "TE Connectivity AMP Connectors|2492104-4": {
+   "break": 10000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "2492104-4",
+   "price": 0.38505,
+   "status": "Active",
+   "stock": null,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/2492104-4/27551732"
+  },
+  "TE Connectivity AMP Connectors|5-102202-1": {
+   "break": 1000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "5-102202-1",
+   "price": 1.17886,
+   "status": "Active",
+   "stock": 6101,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/5-102202-1/1089951"
+  },
+  "TE Connectivity AMP Connectors|5-103735-4": {
+   "break": 1015,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "5-103735-4",
+   "price": 1.04836,
+   "status": "Active",
+   "stock": 6646,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/5-103735-4/1122491"
+  },
+  "TE Connectivity AMP Connectors|5-146277-5": {
+   "break": 1440,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "5-146277-5",
+   "price": 0.80991,
+   "status": "Active",
+   "stock": 3840,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/5-146277-5/5008705"
+  },
+  "TE Connectivity AMP Connectors|5-146280-2": {
+   "break": 1000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "5-146280-2",
+   "price": 0.30642,
+   "status": "Active",
+   "stock": 14332,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/5-146280-2/2275896"
+  },
+  "TE Connectivity AMP Connectors|5-146280-3": {
+   "break": 1080,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "5-146280-3",
+   "price": 0.42532,
+   "status": "Active",
+   "stock": 47731,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/5-146280-3/2275898"
+  },
+  "TE Connectivity AMP Connectors|5-520314-2": {
+   "break": 2610,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "5-520314-2",
+   "price": 0.58502,
+   "status": "Active",
+   "stock": 5817,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/5-520314-2/2294493"
+  },
+  "TE Connectivity AMP Connectors|640456-2": {
+   "break": 1000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "640456-2",
+   "price": 0.0883,
+   "status": "Active",
+   "stock": 251551,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/640456-2/109003"
+  },
+  "TE Connectivity AMP Connectors|640456-4": {
+   "break": 1000,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "640456-4",
+   "price": 0.1664,
+   "status": "Active",
+   "stock": 145484,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/640456-4/109006"
+  },
+  "TE Connectivity AMP Connectors|969778-4": {
+   "break": 4500,
+   "manufacturer": "TE Connectivity AMP Connectors",
+   "mpn": "969778-4",
+   "price": 2.65568,
+   "status": "Active",
+   "stock": null,
+   "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/969778-4/22731078"
+  }
+ },
+ "recorded_at": "2026-11-28T10:17:43+00:00",
+ "source": "Digi-Key Product Information API v4 dataset (2026-11-28T10:17:43+00:00, USD)",
+ "target_qty": 2500
+}
