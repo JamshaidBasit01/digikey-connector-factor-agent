@@ -1069,6 +1069,160 @@
   "mating": [],
   "prices": {}
  },
+ "0705430004": {
+  "associated": [
+   {
+    "Description": "CONN HOUSING CRIMP 5POS 2.54MM",
+    "DigiKeyProductNumber": "WM8557-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0738380005",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0738380005/3044679",
+    "QuantityAvailable": 2325,
+    "UnitPrice": "0.4"
+   }
+  ],
+  "mating": [
+   {
+    "Description": "CONN RCPT HSG 5POS 2.54MM",
+    "DigiKeyProductNumber": "WM2903-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0050579405",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0050579405/115035",
+    "QuantityAvailable": 43254,
+    "UnitPrice": "0.39"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "WM24821-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0014600052",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0014600052/313721",
+    "QuantityAvailable": 1211,
+    "UnitPrice": "1.51"
+   },
+   {
+    "Description": "CONN RCPT HSG 5POS 2.54MM",
+    "DigiKeyProductNumber": "WM5356-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0050579205",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0050579205/2731433",
+    "QuantityAvailable": 4300,
+    "UnitPrice": "0.43"
+   },
+   {
+    "Description": "CONN FFC CIC RCPT 5POS 2.54MM",
+    "DigiKeyProductNumber": "WM24828-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0015474053",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0015474053/505871",
+    "QuantityAvailable": 12032,
+    "UnitPrice": "2.39"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "900-0014600051-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0014600051",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0014600051/313673",
+    "QuantityAvailable": 4977,
+    "UnitPrice": "1.38"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG GOLD",
+    "DigiKeyProductNumber": "WM7186-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0014562054",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0014562054/3044402",
+    "QuantityAvailable": 3223,
+    "UnitPrice": "2.41"
+   },
+   {
+    "Description": "CONN CIC FFC RCPT 5POS 2.54MM",
+    "DigiKeyProductNumber": "15-38-8050-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0015388050",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0015388050/505821",
+    "QuantityAvailable": 1130,
+    "UnitPrice": "1.33"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG GOLD",
+    "DigiKeyProductNumber": "23-0014562052-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0014562052",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0014562052/313697",
+    "QuantityAvailable": 893,
+    "UnitPrice": "1.37"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG GOLD",
+    "DigiKeyProductNumber": "900-0014562051-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0014562051",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0014562051/313655",
+    "QuantityAvailable": 1112,
+    "UnitPrice": "1.09"
+   }
+  ],
+  "prices": {
+   "0050579405": [
+    [
+     1,
+     0.39,
+     "Bulk",
+     "WM2903-ND"
+    ],
+    [
+     10,
+     0.33,
+     "Bulk",
+     "WM2903-ND"
+    ],
+    [
+     25,
+     0.3092,
+     "Bulk",
+     "WM2903-ND"
+    ],
+    [
+     50,
+     0.2942,
+     "Bulk",
+     "WM2903-ND"
+    ],
+    [
+     100,
+     0.2802,
+     "Bulk",
+     "WM2903-ND"
+    ],
+    [
+     250,
+     0.2626,
+     "Bulk",
+     "WM2903-ND"
+    ],
+    [
+     500,
+     0.25004,
+     "Bulk",
+     "WM2903-ND"
+    ],
+    [
+     1000,
+     0.2381,
+     "Bulk",
+     "WM2903-ND"
+    ],
+    [
+     2500,
+     0.22318,
+     "Bulk",
+     "WM2903-ND"
+    ]
+   ]
+  }
+ },
  "0705430109": {
   "associated": [
    {
@@ -1198,6 +1352,96 @@
    }
   ],
   "prices": {}
+ },
+ "0901200762": {
+  "associated": [],
+  "mating": [
+   {
+    "Description": "CONN RCPT HSG 2POS 2.54MM",
+    "DigiKeyProductNumber": "WM8017-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0901560142",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0901560142/760733",
+    "QuantityAvailable": 7227,
+    "UnitPrice": "0.37"
+   },
+   {
+    "Description": "CONN RCPT HSG 2POS 2.54MM",
+    "DigiKeyProductNumber": "WM8000-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0901230102",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0901230102/760716",
+    "QuantityAvailable": 4197,
+    "UnitPrice": "0.55"
+   },
+   {
+    "Description": "CONN RCPT 2POS 0.1 TIN PCB R/A",
+    "DigiKeyProductNumber": "900-0901481102-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0901481102",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0901481102/315102",
+    "QuantityAvailable": 3511,
+    "UnitPrice": "0.92"
+   }
+  ],
+  "prices": {
+   "0901560142": [
+    [
+     1,
+     0.37,
+     "Bulk",
+     "WM8017-ND"
+    ],
+    [
+     10,
+     0.316,
+     "Bulk",
+     "WM8017-ND"
+    ],
+    [
+     25,
+     0.2964,
+     "Bulk",
+     "WM8017-ND"
+    ],
+    [
+     50,
+     0.2822,
+     "Bulk",
+     "WM8017-ND"
+    ],
+    [
+     100,
+     0.2687,
+     "Bulk",
+     "WM8017-ND"
+    ],
+    [
+     250,
+     0.2518,
+     "Bulk",
+     "WM8017-ND"
+    ],
+    [
+     500,
+     0.23978,
+     "Bulk",
+     "WM8017-ND"
+    ],
+    [
+     1000,
+     0.22831,
+     "Bulk",
+     "WM8017-ND"
+    ],
+    [
+     2500,
+     0.21401,
+     "Bulk",
+     "WM8017-ND"
+    ]
+   ]
+  }
  },
  "0901200763": {
   "associated": [],
@@ -5325,6 +5569,408 @@
   "associated": [],
   "mating": [],
   "prices": {}
+ },
+ "2-644486-5": {
+  "associated": [],
+  "mating": [
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG TIN",
+    "DigiKeyProductNumber": "A31083-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-640440-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-640440-5/698281",
+    "QuantityAvailable": 34846,
+    "UnitPrice": "0.45"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "A30981-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-640441-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-640441-5/698224",
+    "QuantityAvailable": 14260,
+    "UnitPrice": "0.48"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG TIN",
+    "DigiKeyProductNumber": "A31109-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-643813-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-643813-5/698295",
+    "QuantityAvailable": 15335,
+    "UnitPrice": "0.57"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG TIN",
+    "DigiKeyProductNumber": "A30989-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-640442-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-640442-5/698168",
+    "QuantityAvailable": 6665,
+    "UnitPrice": "0.51"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG TIN",
+    "DigiKeyProductNumber": "A31027-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-643815-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-643815-5/698182",
+    "QuantityAvailable": 22113,
+    "UnitPrice": "0.54"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG TIN",
+    "DigiKeyProductNumber": "A31091-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-640620-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-640620-5/698309",
+    "QuantityAvailable": 11693,
+    "UnitPrice": "0.55"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "A31020-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-643814-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-643814-5/698238",
+    "QuantityAvailable": 26874,
+    "UnitPrice": "0.54"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "A31130-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644563-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644563-5/698267",
+    "QuantityAvailable": 14528,
+    "UnitPrice": "0.5"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG GOLD",
+    "DigiKeyProductNumber": "3-641191-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641191-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641191-5/1862898",
+    "QuantityAvailable": 11263,
+    "UnitPrice": "3.17"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG GOLD",
+    "DigiKeyProductNumber": "3-641237-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641237-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641237-5/1122026",
+    "QuantityAvailable": 7384,
+    "UnitPrice": "2.68"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG GOLD",
+    "DigiKeyProductNumber": "3-644020-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644020-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644020-5/1124262",
+    "QuantityAvailable": 8569,
+    "UnitPrice": "2.76"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 28AWG TIN",
+    "DigiKeyProductNumber": "A31034-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-643816-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-643816-5/698140",
+    "QuantityAvailable": 8692,
+    "UnitPrice": "0.57"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG TIN",
+    "DigiKeyProductNumber": "A31012-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-640622-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-640622-5/698196",
+    "QuantityAvailable": 12324,
+    "UnitPrice": "0.55"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG TIN",
+    "DigiKeyProductNumber": "A31123-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644540-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644540-5/698323",
+    "QuantityAvailable": 9932,
+    "UnitPrice": "0.52"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG GOLD",
+    "DigiKeyProductNumber": "3-641239-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641239-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641239-5/1121938",
+    "QuantityAvailable": 9006,
+    "UnitPrice": "2.76"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "A31005-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-640621-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-640621-5/698253",
+    "QuantityAvailable": 12544,
+    "UnitPrice": "0.53"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 28AWG TIN",
+    "DigiKeyProductNumber": "A30817-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-640623-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-640623-5/765892",
+    "QuantityAvailable": 12093,
+    "UnitPrice": "0.58"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "A34824-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641535-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity/3-641535-5/1165133",
+    "QuantityAvailable": 2450,
+    "UnitPrice": "0.66"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG GOLD",
+    "DigiKeyProductNumber": "3-641238-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641238-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641238-5/1121959",
+    "QuantityAvailable": 1114,
+    "UnitPrice": "2.82"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG TIN",
+    "DigiKeyProductNumber": "A122437-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-643498-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-643498-5/1862038",
+    "QuantityAvailable": 485,
+    "UnitPrice": "1.34"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 28AWG TIN",
+    "DigiKeyProductNumber": "A31048-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644565-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644565-5/698154",
+    "QuantityAvailable": 1699,
+    "UnitPrice": "0.5"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 28AWG TIN",
+    "DigiKeyProductNumber": "A30997-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-640443-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-640443-5/698126",
+    "QuantityAvailable": null,
+    "UnitPrice": "0.49"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG GOLD",
+    "DigiKeyProductNumber": "3-644043-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644043-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644043-5/1121934",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.76"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG TIN",
+    "DigiKeyProductNumber": "A122440-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644083-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644083-5/1862055",
+    "QuantityAvailable": 2771,
+    "UnitPrice": "1.34"
+   },
+   {
+    "Description": "CONN RCPT 5P IDC 24AWG TIN-LEAD",
+    "DigiKeyProductNumber": "A19094-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "640621-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/640621-5/258815",
+    "QuantityAvailable": 719,
+    "UnitPrice": "0.38"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG GOLD",
+    "DigiKeyProductNumber": "A122433-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641190-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641190-5/1862891",
+    "QuantityAvailable": 151,
+    "UnitPrice": "2.62"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 28AWG GOLD",
+    "DigiKeyProductNumber": "3-641240-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641240-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641240-5/1862969",
+    "QuantityAvailable": 2375,
+    "UnitPrice": "2.55"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG GOLD",
+    "DigiKeyProductNumber": "3-644042-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644042-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644042-5/1863029",
+    "QuantityAvailable": null,
+    "UnitPrice": "1.72965"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 28AWG GOLD",
+    "DigiKeyProductNumber": "3-641201-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641201-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641201-5/1862945",
+    "QuantityAvailable": 440,
+    "UnitPrice": "1.82"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG GOLD",
+    "DigiKeyProductNumber": "A113544-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644038-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644038-5/1863014",
+    "QuantityAvailable": null,
+    "UnitPrice": "3.43041"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG TIN",
+    "DigiKeyProductNumber": "3-644497-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644497-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644497-5/1862083",
+    "QuantityAvailable": 2000,
+    "UnitPrice": "0.41"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "3-644512-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644512-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644512-5/1863627",
+    "QuantityAvailable": null,
+    "UnitPrice": "0.3808"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG GOLD",
+    "DigiKeyProductNumber": "644042-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "644042-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/644042-5/289795",
+    "QuantityAvailable": null,
+    "UnitPrice": "1.67838"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG GOLD",
+    "DigiKeyProductNumber": "3-641192-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641192-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641192-5/1862906",
+    "QuantityAvailable": null,
+    "UnitPrice": "1.62036"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG GOLD",
+    "DigiKeyProductNumber": "3-644702-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644702-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644702-5/1863061",
+    "QuantityAvailable": null,
+    "UnitPrice": "1.58683"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 26AWG TIN",
+    "DigiKeyProductNumber": "A31041-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644564-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644564-5/698210",
+    "QuantityAvailable": null,
+    "UnitPrice": "0.22849"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 22AWG TIN",
+    "DigiKeyProductNumber": "3-644575-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644575-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644575-5/1862102",
+    "QuantityAvailable": 1670,
+    "UnitPrice": "0.41"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG GOLD",
+    "DigiKeyProductNumber": "3-641199-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-641199-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-641199-5/1862929",
+    "QuantityAvailable": null,
+    "UnitPrice": "1.76672"
+   },
+   {
+    "Description": "CONN RCPT 5POS IDC 24AWG TIN",
+    "DigiKeyProductNumber": "3-644574-5-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "3-644574-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/3-644574-5/1862094",
+    "QuantityAvailable": null,
+    "UnitPrice": "0.40057"
+   }
+  ],
+  "prices": {
+   "640621-5": [
+    [
+     1,
+     0.38,
+     "Bulk",
+     "A19094-ND"
+    ],
+    [
+     10,
+     0.321,
+     "Bulk",
+     "A19094-ND"
+    ],
+    [
+     25,
+     0.3008,
+     "Bulk",
+     "A19094-ND"
+    ],
+    [
+     50,
+     0.2866,
+     "Bulk",
+     "A19094-ND"
+    ],
+    [
+     100,
+     0.2729,
+     "Bulk",
+     "A19094-ND"
+    ],
+    [
+     250,
+     0.25572,
+     "Bulk",
+     "A19094-ND"
+    ],
+    [
+     500,
+     0.2435,
+     "Bulk",
+     "A19094-ND"
+    ]
+   ]
+  }
  },
  "2004531005": {
   "associated": [],
@@ -9705,6 +10351,96 @@
      0.14474,
      "Bulk",
      "A99615-ND"
+    ]
+   ]
+  }
+ },
+ "87224-2": {
+  "associated": [],
+  "mating": [
+   {
+    "Description": "CONN RCPT HSG 2POS 2.54MM",
+    "DigiKeyProductNumber": "A3011-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "87499-3",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/87499-3/29904",
+    "QuantityAvailable": 12512,
+    "UnitPrice": "1.9"
+   },
+   {
+    "Description": "CONN RCPT HSG 2POS 2.54MM",
+    "DigiKeyProductNumber": "A26963-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "87499-4",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/87499-4/290834",
+    "QuantityAvailable": 4669,
+    "UnitPrice": "0.92"
+   },
+   {
+    "Description": "CONN RCPT HSG 2POS 2.54MM",
+    "DigiKeyProductNumber": "A26921-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "87175-6",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/87175-6/290848",
+    "QuantityAvailable": 18781,
+    "UnitPrice": "1.05"
+   }
+  ],
+  "prices": {
+   "87499-4": [
+    [
+     1,
+     0.92,
+     "Bulk",
+     "A26963-ND"
+    ],
+    [
+     10,
+     0.778,
+     "Bulk",
+     "A26963-ND"
+    ],
+    [
+     25,
+     0.7288,
+     "Bulk",
+     "A26963-ND"
+    ],
+    [
+     50,
+     0.694,
+     "Bulk",
+     "A26963-ND"
+    ],
+    [
+     100,
+     0.6608,
+     "Bulk",
+     "A26963-ND"
+    ],
+    [
+     250,
+     0.6194,
+     "Bulk",
+     "A26963-ND"
+    ],
+    [
+     500,
+     0.58982,
+     "Bulk",
+     "A26963-ND"
+    ],
+    [
+     1000,
+     0.56166,
+     "Bulk",
+     "A26963-ND"
+    ],
+    [
+     2500,
+     0.52649,
+     "Bulk",
+     "A26963-ND"
     ]
    ]
   }
