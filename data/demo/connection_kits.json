@@ -5570,6 +5570,11 @@
   "mating": [],
   "prices": {}
  },
+ "1735360-4": {
+  "associated": [],
+  "mating": [],
+  "prices": {}
+ },
  "2-644486-5": {
   "associated": [],
   "mating": [
@@ -6289,6 +6294,453 @@
   "prices": {},
   "series": "Mini-Fit Sigma 200471",
   "series_terminal": []
+ },
+ "2005280040": {
+  "associated": [
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 4.000\"",
+    "DigiKeyProductNumber": "900-0150390707-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390707",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390707/11581733",
+    "QuantityAvailable": 58,
+    "UnitPrice": "3.72"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 6.000\"",
+    "DigiKeyProductNumber": "900-0150390711-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390711",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390711/11581680",
+    "QuantityAvailable": 900,
+    "UnitPrice": "4.13"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 10.0\"",
+    "DigiKeyProductNumber": "900-0150390719-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390719",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390719/11581696",
+    "QuantityAvailable": 1188,
+    "UnitPrice": "4.82"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 2.000\"",
+    "DigiKeyProductNumber": "900-0150390703-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390703",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390703/15719651",
+    "QuantityAvailable": 177,
+    "UnitPrice": "2.88"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 8.000\"",
+    "DigiKeyProductNumber": "900-0150390715-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390715",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390715/11581690",
+    "QuantityAvailable": 494,
+    "UnitPrice": "4.53"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 12.0\"",
+    "DigiKeyProductNumber": "900-0150390721-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390721",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390721/15709742",
+    "QuantityAvailable": 253,
+    "UnitPrice": "2.74"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 4.000\"",
+    "DigiKeyProductNumber": "900-0150390706-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390706",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390706/15719716",
+    "QuantityAvailable": 135,
+    "UnitPrice": "1.78"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 5.000\"",
+    "DigiKeyProductNumber": "900-0150190709-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190709",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190709/21690182",
+    "QuantityAvailable": 471,
+    "UnitPrice": "4.21"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 2.000\"",
+    "DigiKeyProductNumber": "900-0154670703-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670703",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670703/21690168",
+    "QuantityAvailable": 700,
+    "UnitPrice": "2.01"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 3.000\"",
+    "DigiKeyProductNumber": "900-0150190705-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190705",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190705/21690173",
+    "QuantityAvailable": 700,
+    "UnitPrice": "2.4"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 4.000\"",
+    "DigiKeyProductNumber": "900-0154670707-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670707",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670707/21690169",
+    "QuantityAvailable": 1159,
+    "UnitPrice": "2.19"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 1.180\"",
+    "DigiKeyProductNumber": "900-0150390700-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390700",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390700/15718367",
+    "QuantityAvailable": null,
+    "UnitPrice": "0.78341"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 2.000\"",
+    "DigiKeyProductNumber": "900-0150190703-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190703",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190703/22512415",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.3288"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 3.000\"",
+    "DigiKeyProductNumber": "900-0154670705-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670705",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670705/22512807",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.10073"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 12.0\"",
+    "DigiKeyProductNumber": "900-0150390720-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150390720",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150390720/15709716",
+    "QuantityAvailable": null,
+    "UnitPrice": "1.66457"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 4.000\"",
+    "DigiKeyProductNumber": "900-0150190706-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190706",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190706/22512377",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.5458"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 6.000\"",
+    "DigiKeyProductNumber": "900-0154670711-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670711",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670711/22511833",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.31137"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 5.000\"",
+    "DigiKeyProductNumber": "900-0150190708-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190708",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190708/22513110",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.65695"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 2.000\"",
+    "DigiKeyProductNumber": "900-0150190702-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190702",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190702/22512984",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.3288"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 5.000\"",
+    "DigiKeyProductNumber": "900-0154670708-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670708",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670708/22513867",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.26734"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 5.000\"",
+    "DigiKeyProductNumber": "900-0154670709-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670709",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670709/22513682",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.26734"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 4.000\"",
+    "DigiKeyProductNumber": "900-0154670706-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670706",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670706/22512873",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.21598"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 6.000\"",
+    "DigiKeyProductNumber": "900-0150190710-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190710",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190710/22513112",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.75223"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 7.000\"",
+    "DigiKeyProductNumber": "900-0150190713-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190713",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190713/22513038",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.84219"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 6.000\"",
+    "DigiKeyProductNumber": "900-0150190711-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190711",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190711/22513837",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.75223"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 3.000\"",
+    "DigiKeyProductNumber": "900-0154670704-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670704",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670704/22513215",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.10073"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 2.000\"",
+    "DigiKeyProductNumber": "900-0154670702-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670702",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670702/22512779",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.02327"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 4.000\"",
+    "DigiKeyProductNumber": "900-0150190707-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190707",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190707/22513344",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.5458"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 10.0\"",
+    "DigiKeyProductNumber": "900-0154670719-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670719",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670719/22511964",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.5357"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 3.000\"",
+    "DigiKeyProductNumber": "900-0150190704-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190704",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190704/22511955",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.42937"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 12.0\"",
+    "DigiKeyProductNumber": "900-0154670721-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670721",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670721/22513281",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.61774"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 7.000\"",
+    "DigiKeyProductNumber": "900-0154670713-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670713",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670713/22512275",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.40146"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 6.000\"",
+    "DigiKeyProductNumber": "900-0154670710-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670710",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670710/22512390",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.31137"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 12.0\"",
+    "DigiKeyProductNumber": "900-0154670720-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670720",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670720/22511516",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.61774"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 12.0\"",
+    "DigiKeyProductNumber": "900-0150190721-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190721",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190721/22511767",
+    "QuantityAvailable": null,
+    "UnitPrice": "3.27091"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 8.000\"",
+    "DigiKeyProductNumber": "900-0150190715-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190715",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190715/22512676",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.93218"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 10.0\"",
+    "DigiKeyProductNumber": "900-0154670718-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670718",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670718/22511764",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.5357"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 8.000\"",
+    "DigiKeyProductNumber": "900-0154670714-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670714",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670714/22513179",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.43874"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 7.000\"",
+    "DigiKeyProductNumber": "900-0154670712-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670712",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670712/22513236",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.40146"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 9.000\"",
+    "DigiKeyProductNumber": "900-0150190716-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190716",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190716/22512847",
+    "QuantityAvailable": null,
+    "UnitPrice": "3.02214"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 7.000\"",
+    "DigiKeyProductNumber": "900-0150190712-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190712",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190712/22514031",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.84219"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 9.000\"",
+    "DigiKeyProductNumber": "900-0154670716-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670716",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670716/22511683",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.49095"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 9.000\"",
+    "DigiKeyProductNumber": "900-0154670717-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670717",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670717/22511490",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.49095"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 8.000\"",
+    "DigiKeyProductNumber": "900-0154670715-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0154670715",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0154670715/22513180",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.43874"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 10.0\"",
+    "DigiKeyProductNumber": "900-0150190719-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190719",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190719/22511741",
+    "QuantityAvailable": null,
+    "UnitPrice": "3.10683"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 8.000\"",
+    "DigiKeyProductNumber": "900-0150190714-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190714",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190714/22512632",
+    "QuantityAvailable": null,
+    "UnitPrice": "2.93218"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 12.0\"",
+    "DigiKeyProductNumber": "900-0150190720-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190720",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190720/22512117",
+    "QuantityAvailable": null,
+    "UnitPrice": "3.27091"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 10.0\"",
+    "DigiKeyProductNumber": "900-0150190718-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190718",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190718/22512222",
+    "QuantityAvailable": null,
+    "UnitPrice": "3.10683"
+   },
+   {
+    "Description": "CABLE FFC 4POS 1.00MM 9.000\"",
+    "DigiKeyProductNumber": "900-0150190717-ND",
+    "Manufacturer": "Molex",
+    "ManufacturerProductNumber": "0150190717",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/molex/0150190717/22514212",
+    "QuantityAvailable": null,
+    "UnitPrice": "3.02214"
+   }
+  ],
+  "mating": [],
+  "prices": {}
  },
  "2042200004": {
   "associated": [
@@ -9387,6 +9839,93 @@
     "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/531230-2/330942",
     "QuantityAvailable": 17830,
     "UnitPrice": "0.925"
+   }
+  ],
+  "mating": [],
+  "prices": {}
+ },
+ "5-146281-2": {
+  "associated": [
+   {
+    "Description": "CONN POST SHUNT NOVO 2POS",
+    "DigiKeyProductNumber": "2-881545-2-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "2-881545-2",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/2-881545-2/2055953",
+    "QuantityAvailable": 74861,
+    "UnitPrice": "0.24"
+   },
+   {
+    "Description": "CONN SHUNT SPRING 2POS .100 GOLD",
+    "DigiKeyProductNumber": "530153-2-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "530153-2",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/530153-2/685441",
+    "QuantityAvailable": 3251,
+    "UnitPrice": "2.65"
+   },
+   {
+    "Description": "CONN SHUNT DUAL BEAM 30AU PCB",
+    "DigiKeyProductNumber": "390088-1-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "390088-1",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/390088-1/287861",
+    "QuantityAvailable": 38960,
+    "UnitPrice": "0.391"
+   },
+   {
+    "Description": "CONN SHUNT 2POS 3AMP .100 5GOLD",
+    "DigiKeyProductNumber": "17-2-382811-0-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "2-382811-0",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/2-382811-0/26280502",
+    "QuantityAvailable": 64544,
+    "UnitPrice": "0.29"
+   },
+   {
+    "Description": "AMP SHUNT ASS'Y",
+    "DigiKeyProductNumber": "A121342-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "1-881545-2",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-881545-2/2329774",
+    "QuantityAvailable": 5319,
+    "UnitPrice": "0.67"
+   },
+   {
+    "Description": "BLUE HSG WITH 30AU CONTACT",
+    "DigiKeyProductNumber": "A113608-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "390088-3",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/390088-3/2329744",
+    "QuantityAvailable": null,
+    "UnitPrice": "0.37978"
+   },
+   {
+    "Description": "SHUNT CLOSED TOP 2POS .100 GOLD",
+    "DigiKeyProductNumber": "880584-2-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "880584-2",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/880584-2/1154123",
+    "QuantityAvailable": null,
+    "UnitPrice": "0.64018"
+   },
+   {
+    "Description": "YELLOW HSG WITH 30AU CONTACT",
+    "DigiKeyProductNumber": "A113609-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "390088-5",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/390088-5/2329745",
+    "QuantityAvailable": null,
+    "UnitPrice": "0.38973"
+   },
+   {
+    "Description": "SHUNT CONN. ASS'Y",
+    "DigiKeyProductNumber": "1-880584-2-ND",
+    "Manufacturer": "TE Connectivity AMP Connectors",
+    "ManufacturerProductNumber": "1-880584-2",
+    "ProductUrl": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-880584-2/2329769",
+    "QuantityAvailable": 11258,
+    "UnitPrice": "0.61"
    }
   ],
   "mating": [],
